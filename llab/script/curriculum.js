@@ -192,6 +192,7 @@ llab.secondarySetUp = function () {
   });
 
   llab.setupSnapImages();
+  llab.wrapPreformattedCode();
   // Ahead of the early return below: pages reached without a ?topic= (a unit
   // vocab page opened straight from the index) still need their anchors.
   llab.addContentAnchors();

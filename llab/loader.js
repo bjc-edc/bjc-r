@@ -243,7 +243,7 @@ llab.loadOptionalLibraries = function() {
 // These functions must either be global, or defined in library.js
 llab.CONDITIONAL_LOADS = [
     {
-      selectors: 'pre > code',
+      selectors: 'pre > code:not(.pseudocode)',
       libName: 'highlights', // must be defined in llab.optionalLibs (above)
       onload: () => { llab.highlightSyntax(); } // these must be wrapped in a function.
     },
