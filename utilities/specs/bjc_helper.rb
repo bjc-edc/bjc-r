@@ -44,8 +44,20 @@ module BJCSpecs
     'sparks/student-pages/vocab-index'
   ].map { |page| "/bjc-r/#{page}.html" }.freeze
 
+  # Page shapes no course links to, each a source of Siteimprove findings.
+  GENERAL_URLS = [
+    # A topic file with big-idea / learning-goal info blocks.
+    '/bjc-r/topic/topic.html?topic=berkeley_bjc%2Fapps%2Fsimulation-bioinformatics.topic',
+    # An external resource in the site frame (about:blank keeps it offline).
+    '/bjc-r/llab/html/empty-curriculum-page.html' \
+    '?topic=berkeley_bjc%2Fapps%2Fsimulation-bioinformatics.topic&src=about%3Ablank&title=External+resource',
+    # A curriculum page opened with no ?topic=, as a search engine links to it.
+    '/bjc-r/cur/programming/4-internet/optional-projects/2-tcp.html',
+    '/bjc-r/cur/programming/3-lists/2-contact-list/5-mapping-over-list.es.html'
+  ].freeze
+
   # This is a map of all pages by course
-  ALL_PAGES = { 'general' => ['/bjc-r/', *GENERAL_PAGES].freeze }.freeze
+  ALL_PAGES = { 'general' => ['/bjc-r/', *GENERAL_PAGES, *GENERAL_URLS].freeze }.freeze
 
   module_function
 
