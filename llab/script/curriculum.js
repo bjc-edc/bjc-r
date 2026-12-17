@@ -192,6 +192,7 @@ llab.secondarySetUp = function () {
   });
 
   llab.setupSnapImages();
+  llab.wrapPreformattedCode();
   // Ahead of the early return below: pages reached without a ?topic= (a unit
   // vocab page opened straight from the index) still need their anchors.
   llab.addContentAnchors();
@@ -645,11 +646,13 @@ llab.setButtonURLs = function() {
   // and role="link" + aria-disabled keeps it announced by name as unavailable
   // (aria-label alone on an href-less <a> is an axe aria-prohibited-attr
   // violation; the `disabled` attribute is invalid on anchors).
-  if (llab.thisPageNum() === 0) {
+  // A page outside the topic's list has no previous or next: disable both.
+  let pageNum = llab.thisPageNum(), inTopic = Number.isInteger(pageNum);
+  if (!inTopic || pageNum === 0) {
     back.addClass('disabled').removeAttr('href').removeAttr('disabled')
       .attr({ 'role': 'link', 'aria-disabled': 'true', 'aria-label': llab.t('backText') });
   } else {
-    let prevURL = llab.url_list[llab.thisPageNum() - 1];
+    let prevURL = llab.url_list[pageNum - 1];
     back.removeClass('disabled').removeAttr('disabled')
       .removeAttr('role').removeAttr('aria-disabled')
       .attr('aria-label', llab.t('backText'))
@@ -659,11 +662,11 @@ llab.setButtonURLs = function() {
   }
 
   // Disable the forward button
-  if (llab.thisPageNum() === llab.url_list.length - 1) {
+  if (!inTopic || pageNum === llab.url_list.length - 1) {
     forward.addClass('disabled').removeAttr('href').removeAttr('disabled')
       .attr({ 'role': 'link', 'aria-disabled': 'true', 'aria-label': llab.t('nextText') });
   } else {
-    let nextURL = llab.url_list[llab.thisPageNum() + 1];
+    let nextURL = llab.url_list[pageNum + 1];
     forward.removeClass('disabled').removeAttr('disabled')
       .removeAttr('role').removeAttr('aria-disabled')
       .attr('aria-label', llab.t('nextText'))

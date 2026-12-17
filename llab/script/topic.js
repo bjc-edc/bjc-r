@@ -101,6 +101,11 @@ llab.parseTopicFile = function parser(data) {
         // if so, I think it should be added to the type
         // and only if indentation levels != nested levels.
         item = { type: tag, contents: content, indent: indent };
+        // Info after resources is its own block, not part of their list.
+        if (section.contents.some(c => !llab.topicKeywords.info.includes(c.type))) {
+          section = { title: "", contents: [], type: "section" };
+          topic_model.contents.push(section);
+        }
         section.contents.push(item);
       } else if (line.length == 0) {
         raw = false;
@@ -150,7 +155,8 @@ llab.matchesArray = (line, A) => {
 
 // TODO: comment...
 llab.getKeyword = function (line, A) {
-  var matches = A.map((s) => line.match(s));
+  // The keyword is what comes before the colon, not a word in the text.
+  var matches = A.map((s) => line.match(new RegExp(`^\\s*${s}\\s*:`, 'i')));
   var index = matches.findIndex((m) => m !== null);
   return index !== -1 ? A[index] : undefined;
 };
@@ -265,30 +271,35 @@ llab.renderSection = function (section, parent) {
       var infoSection = [current];
       while (
         i < section.contents.length - 1 &&
-        section.contents[i].type == current.type
+        section.contents[i + 1].type == current.type
       ) {
         i++;
         infoSection.push(section.contents[i]);
       }
-      llab.renderInfo(infoSection, current.type, $contentContainer);
+      // Info blocks sit at the top of their section, above the list.
+      let $holder = $('<div>');
+      llab.renderInfo(infoSection, current.type, $holder);
+      $contentContainer.before($holder.children());
     } else if (current.type == "section") {
       llab.renderSection(current, $section);
-    } else if (current.type === "raw-html") {
+    } else if (current.type === "raw-html" || !current.type) {
+      // A line with no keyword is plain text: place it like raw-html.
+      let html = current.type ? current.contents : `<p>${current.contents}</p>`;
       // TODO: This section is challening...
       // For accessibility every item in the list should be inside an <li> tag.
       // It all needs to be (Seeming?) appear in-order (see Sparks TG)
       // debugger;
       if ($contentContainer.children().length == 0) {
-        $contentContainer.before(current.contents);
+        $contentContainer.before(html);
       } else {
         // If there's already an <li> child, we need to append
         // the raw HTML to the last <li> child.
         let lastChild = $contentContainer.children().last();
         if (lastChild.is('li')) {
-          lastChild.append(current.contents);
+          lastChild.append(html);
         } else {
           // If the last child is not an <li>, we need to create a new one.
-          $contentContainer.append(`<li>${current.contents}</li>`);
+          $contentContainer.append(`<li>${html}</li>`);
         }
       }
     } else {

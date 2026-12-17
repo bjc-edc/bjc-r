@@ -247,9 +247,25 @@ llab.conditionalSetup = triggers => {
     llab.conditional_setup_run = true;
 }
 
+// Wrap each <pre>'s contents in <code>, which Siteimprove (SIA-R79) requires.
+// The `pseudocode` class keeps these out of syntax highlighting.
+llab.wrapPreformattedCode = function() {
+  document.querySelectorAll('pre').forEach(pre => {
+    let only = pre.children.length === 1 ? pre.firstElementChild : null;
+    let alreadyCode = only && only.tagName === 'CODE' &&
+      only.textContent.trim() === pre.textContent.trim();
+    if (alreadyCode || pre.closest('figure')) { return; }
+
+    let code = document.createElement('code');
+    code.className = 'pseudocode';
+    while (pre.firstChild) { code.appendChild(pre.firstChild); }
+    pre.appendChild(code);
+  });
+};
+
 // Call The Functions to HighlightJS to render
 llab.highlightSyntax = function() {
-  $('pre > code').each(function(i, block) {
+  $('pre > code:not(.pseudocode)').each(function(i, block) {
     block.innerHTML = block.innerHTML.trim();
     if (typeof hljs !== 'undefined') {
       hljs.highlightBlock(block);
