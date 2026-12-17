@@ -31,6 +31,7 @@ require 'axe-capybara'
 require 'capybara/dsl'
 require 'capybara/session'
 require 'capybara-screenshot'
+require_relative 'capybara_chrome_158_patch'
 
 # Used to set the path for a local webserver.
 # For simplicity, this is one level above bjc-r/ so the prefix is easily handled.
