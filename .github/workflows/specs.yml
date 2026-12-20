@@ -19,6 +19,18 @@ jobs:
       - name: dynamic navigation tests
         run: bundle exec rspec utilities/specs --tag dynamic_nav
 
+  # How llab renders a .topic file. These must pass.
+  topic-page:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: ruby/setup-ruby@v1
+        with:
+          # Specified by .tool-versions
+          bundler-cache: true
+      - name: topic page tests
+        run: bundle exec rspec utilities/specs --tag topic_page
+
   a11y:
     runs-on: ubuntu-latest
     continue-on-error: true
@@ -36,6 +48,8 @@ jobs:
         suite:
           - wcag20
           - wcag22
+          # Siteimprove findings that no axe rule covers.
+          - siteimprove
     steps:
       - uses: actions/checkout@v6
       - uses: ruby/setup-ruby@v1
