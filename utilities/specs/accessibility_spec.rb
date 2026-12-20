@@ -55,6 +55,67 @@ EXCLUDED_ELEMENTS = [
   'var' # Snap! elements don't have enough color contrast.
 ].freeze
 
+# ====== Checks axe does not make
+# Problems Siteimprove reports on the live site that no axe rule covers.
+# Returns [{ rule:, help:, nodes: [outerHTML snippets] }].
+SITEIMPROVE_CHECKS_JS = <<~'JS'
+  (function(excluded) {
+    const skip = el => excluded.some(sel => el.closest(sel));
+    const all = sel => [...document.querySelectorAll(sel)].filter(el => !skip(el));
+    const snippet = el => el.outerHTML.replace(/\s+/g, ' ').slice(0, 200);
+    const checks = [];
+    const check = (rule, help, nodes) => {
+      if (nodes.length) { checks.push({ rule, help, nodes: nodes.map(snippet) }); }
+    };
+
+    check('decorative-image-with-title',
+      'An image with alt="" is decorative and must not also have a title. ' +
+      'Describe the image in alt, or remove the title.',
+      all('img[alt=""][title]'));
+
+    check('image-placeholder-src',
+      'The image src is empty or names a directory, not a file.',
+      all('img').filter(img => /^$|\/$/.test(img.getAttribute('src') || '')));
+
+    check('list-without-items',
+      'A <ul> or <ol> has content but no <li> children.',
+      all('ul, ol').filter(list => list.children.length > 0 &&
+        ![...list.children].some(c => c.tagName === 'LI')));
+
+    const seen = new Map();
+    all('[id]').forEach(el => seen.set(el.id, (seen.get(el.id) || []).concat(el)));
+    check('duplicate-id',
+      'More than one element has this id, so a <label for> or aria reference ' +
+      'can reach only the first.',
+      [...seen.values()].filter(els => els.length > 1).map(els => els[1]));
+
+    // Siteimprove SIA-R79. llab.wrapPreformattedCode() normally does this.
+    const inCode = node => node.parentElement.closest('code, samp, kbd');
+    check('pre-without-code',
+      'The text of a <pre> must be inside <code>, <samp> or <kbd>, or the ' +
+      '<pre> must be in a <figure>.',
+      all('pre').filter(pre => {
+        if (pre.closest('figure')) { return false; }
+        const walker = document.createTreeWalker(pre, NodeFilter.SHOW_TEXT);
+        while (walker.nextNode()) {
+          if (walker.currentNode.textContent.trim() && !inCode(walker.currentNode)) { return true; }
+        }
+        return false;
+      }));
+
+    return checks;
+  })(arguments[0]);
+JS
+
+# Shaped like an axe failure so spec_summary.rb counts these too.
+def siteimprove_failure_message(failures)
+  cases = failures.each_with_index.map do |failure, index|
+    nodes = failure['nodes'].map { |node| "      #{node}" }.join("\n")
+    "  #{index + 1}) #{failure['rule']}: #{failure['help']}\n#{nodes}"
+  end
+  "Found #{failures.length} problems that Siteimprove reports and axe does not:\n\n#{cases.join("\n\n")}"
+end
+
 def test_tags(tags)
   # Adds "course_wcag22" tag to the list.
   tags << tags.join('_')
@@ -78,6 +139,7 @@ def a11y_test_cases(course, url)
   # Allows CI to run only the tests for a specific course AND standard.
   wcag20_tags = test_tags([course, :wcag20])
   wcag22_tags = test_tags([course, :wcag22])
+  siteimprove_tags = test_tags([course, :siteimprove])
 
   describe "#{course} #{topic_from_url(url)} (#{trimmed_url(url)}) :", :js, type: :feature do
     before do
@@ -132,6 +194,11 @@ def a11y_test_cases(course, url)
         .according_to(*COMPLETE_A11Y_STANDARDS)
         .skipping(*SKIPPED_RULES)
         .excluding(*EXCLUDED_ELEMENTS)
+    end
+
+    it 'passes the Siteimprove checks axe does not cover', **siteimprove_tags do
+      failures = page.evaluate_script(SITEIMPROVE_CHECKS_JS.strip.chomp(';'), EXCLUDED_ELEMENTS)
+      expect(failures).to be_empty, -> { siteimprove_failure_message(failures) }
     end
 
     #  Run tests only on a subset of rules when necessary.
