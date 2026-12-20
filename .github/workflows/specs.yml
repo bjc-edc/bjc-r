@@ -1,14 +1,18 @@
 name: Run rspec tests
 
 on:
-  - push
-  - workflow_dispatch
-  # - pull_request
+  push:
+  workflow_dispatch:
+  # A push to a fork does not run workflows here, so a PR from a fork needs
+  # this event to get CI. Each job skips it for branches in this repository,
+  # which `push` already covers, so those PRs do not run everything twice.
+  pull_request:
 
 jobs:
   # Functional tests for the dynamic page loader + translations menu.
   # Unlike the a11y suite, these must pass.
   dynamic-nav:
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v3
@@ -19,7 +23,21 @@ jobs:
       - name: dynamic navigation tests
         run: bundle exec rspec utilities/specs --tag dynamic_nav
 
+  # How llab renders a .topic file. These must pass.
+  topic-page:
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: ruby/setup-ruby@v1
+        with:
+          # Specified by .tool-versions
+          bundler-cache: true
+      - name: topic page tests
+        run: bundle exec rspec utilities/specs --tag topic_page
+
   a11y:
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository
     runs-on: ubuntu-latest
     continue-on-error: true
     strategy:
@@ -36,6 +54,8 @@ jobs:
         suite:
           - wcag20
           - wcag22
+          # Siteimprove findings that no axe rule covers.
+          - siteimprove
     steps:
       - uses: actions/checkout@v6
       - uses: ruby/setup-ruby@v1
@@ -49,6 +69,7 @@ jobs:
         run: ruby utilities/specs/spec_summary.rb
 
   self_check:
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6

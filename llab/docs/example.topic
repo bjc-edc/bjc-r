@@ -1,46 +1,73 @@
-// This is the old-style topic files, used to represent full topic pages.  Any
-// html will be embedded inside -- see "raw-html" -- or in the 
-// topic.html file used across all topic pages.  (New-style topic will be data
-// embedded inside html pages, like other llab components).
-// Reference this style using topic.html?topic=/path/to/example.topic
-
+// An example topic file. See it rendered at
+//   /bjc-r/topic/topic.html?topic=../llab/docs/example.topic
+// utilities/specs/topic_page_spec.rb checks how this file renders, so update
+// that spec when you change the examples here.
+//
+// Each line is `keyword: text [optional link]`. A line starting with // is a
+// comment. Blank lines are ignored, except that one ends a raw-html block.
 
 title: This is an <i>example</i> topic.
 
 {
 topic: This is the Topic's Heading
 
+// 1. HEADINGS start a section. Use heading: or h1: to h6:.
+// Everything up to the next heading belongs to that section.
+h2: Big Ideas
 
-learning-goal: Explore <u>Abstraction</u> as it relates to Computer Science
-learning-goal: Understand and analyze some the impact of the internet on our culture
-
-heading: First: lets do this
-resource: This is a Resource [/bjc-r/cur/programming/intro/scratch/welcome-to-scratch.html]
-    resource: An indented item (no link) 
-      forum: Another (more) indented resource [/bjc-r/cur/programming/intro/drawing/game-of-tag.html] 
-quiz: This is a <b>Quiz</b> [/bjc-r/cur/TEST/example-mixed-page.html]
-
-big-idea: Get comfortable with the Scratch user interface.
-//big-idea: Learn to use Broadcast blocks to communicate between sprites and make a movie.
+// 2. INFO BLOCKS: adjacent big-idea: (or learning-goal:) lines make one box.
+// A box at the start of a section appears above that section's list.
+big-idea: Get comfortable with the Snap<em>!</em> user interface.
+//big-idea: This one is commented out, so it is not shown.
 big-idea: Get experience <b>debugging</b> using single-step.
-big-idea: Learn to download, remix and re-post projects on the Scratch website.
 
-heading: Second section
-extresource: This is an <b>External Resource</b> [/bjc-r/cur/programming/intro/scratch/welcome-to-scratch.html]
+// These are resources, not part of the box above.
 video: This is a Video [/bjc-r/docs/blown-to-bits/chapter1.pdf]
+reading: This is a Reading [/bjc-r/docs/blown-to-bits/chapter2.pdf]
 
-heading: Third section <b>is the very very best!</b> // a comment at the end of a line
-resource: This is a Resource [/bjc-r/cur/programming/intro/scratch/welcome-to-scratch.html]
+h2: Activities
+learning-goal: Explore <u>Abstraction</u> as it relates to Computer Science
+learning-goal: Understand and analyze some of the impact of the internet on our culture
 
-This line doesn't have a class, but is still indented properly.
+// 3. RESOURCES become one numbered list per section. The keyword is one of:
+// resource, quiz, assignment, forum, video, extresource, reading, group.
+// Indentation is allowed but does not change how a line is shown.
+heading: First: lets do this
+// An image for the section: raw-html (see 6) before the first resource.
+// imageRight floats it beside the list, as on the current unit pages.
+raw-html: <img class="imageRight" src="/bjc-r/img/1-introduction/GraphicArt_img/ColoredSquareMesh.png" height="200" alt="random colored squares on black background" title="random colored squares on black background" />
+resource: This is a Resource [/bjc-r/cur/snap-cheat-sheet.html]
+    resource: A resource with no link
+quiz: This is a <b>Quiz</b> [/bjc-r/cur/compare.html]
+// A link to another site opens inside this site's frame.
+extresource: This is an <b>External Resource</b> [https://snap.berkeley.edu/]
 
+// 4. An info block AFTER resources is not part of their list. It becomes a
+// block of its own between this section and the next heading.
+big-idea: The sections below are optional.
+
+heading: Second section // a comment at the end of a line
+// 5. A line with NO KEYWORD is a paragraph of text. Before any resource it
+// appears above the list; after one it joins that resource's list item.
+This paragraph introduces the second section.
+raw-html: <img class="imageRight noshadow" src="/bjc-r/img/1-introduction/U1L2-Gossip.jpg" height="150" alt="stage with two characters talking" title="stage with two characters talking" />
+resource: A resource with a note [/bjc-r/cur/updates.html]
+This note belongs to the resource above it.
+
+heading: Third section <b>is the very very best!</b>
+// 6. RAW-HTML: everything up to the next blank line or keyword is copied to
+// the page. It is placed the same way as a line with no keyword.
+raw-html: <p class="example-intro">Raw HTML before any resource sits above the list.</p>
+
+resource: A resource with raw HTML after it [/bjc-r/cur/specifications.html]
 raw-html:
-<img src="/bjc-r/img/web/NOTFOUND.png"
-  alt="This is the logo of the topic that you are looking at">
-  </img>
+<ul class="example-details">
+  <li>Raw HTML after a resource</li>
+  <li>joins that resource's list item.</li>
+</ul>
 
-This line doesn't have a class.
+resource: This title isssssssssssssreallllllllllllly longgggggggggggggggggg [/bjc-r/cur/blown-to-bits.html]
 
-resource: This title isssssssssssssreallllllllllllly longgggggggggggggggggg [/bjc-r/cur/programming/intro/scratch/welcome-to-scratch.html]
-
+// 7. HIDING A KEYWORD: add `no<keyword>` to the URL to hide every line of
+// that kind, e.g. topic.html?topic=...&novideo hides the video above.
 }
