@@ -58,6 +58,15 @@ a,
   color: #3056AA; /* color: #28499F; */
 }
 
+/* Old-style named anchors (<a name="x" class="anchor">&nbsp;</a>) are link
+ * targets, not links. Bootstrap only resets these when they have no class, so
+ * the class="anchor" ones showed an underlined space. New pages should put an
+ * id on the heading instead; see docs/style_guide.html#anchors. */
+a:not([href]) {
+  color: inherit;
+  text-decoration: none;
+}
+
 a.btn,
 .dialogue a.btn {
   text-decoration: none
@@ -172,7 +181,24 @@ table.unicode-table > thead > tr > th {
   display: block;
   color: inherit; /* resets the color */
   border: none;
-  margin: 0px;
+  margin: 0 0 0.75rem;
+}
+
+/* A list usually continues the sentence before it ("...a specific
+ * coordinate:"), so tuck it up close to that text and leave room after it
+ * so the text that follows doesn't look like another list item.
+ * See https://github.com/bjc-edc/bjc-r/issues/407 */
+.full p:has(+ ul),
+.full p:has(+ ol) {
+  margin-bottom: 0.25rem;
+}
+
+/* Nested lists and lists that end a box don't need the extra space after. */
+.full li > ul,
+.full li > ol,
+.full ul:last-child,
+.full ol:last-child {
+  margin-bottom: 0;
 }
 
 .teacher-guide .topic > section > ol {
@@ -300,11 +326,45 @@ code.break {
   word-wrap: break-word;
 }
 
-/* a11y: TODO: this color matches Snap!, but does not have enough contrast with white. */
+/* <var> color. Snap!'s variable orange (#f1661d) only reaches 3.1:1 on white,
+ * so we use the perceptually closest color (smallest CIEDE2000 difference)
+ * that meets WCAG AA (4.5:1) on white.
+ * --var-color-on-tint is the closest color that also clears 4.5:1 on every
+ * tinted content box below (worst case: 4.5:1 on .time/.Standards) and on
+ * the self-check feedback tints (see llab/css/default.css). */
+:root {
+  --var-color: #cf4b00;         /* 4.51:1 on white */
+  --var-color-on-tint: #a33100; /* 7.0:1 on white, >= 4.5:1 on all boxes below */
+}
+
 var {
   padding: 0px;
-  color: #f1661d;
+  color: var(--var-color);
   font-weight: bold;
+}
+
+.ifTime var,
+.sidenote var,
+.sidenoteBig var,
+.endnote var,
+.vocab var,
+.vocabBig var,
+.vocabFullWidth var,
+.vocabSummary var,
+.exam var,
+.examBig var,
+.examFullWidth var,
+.examSummary var,
+.takeItFurther var,
+.takeItTeaser var,
+.takeItTeased var,
+.learn var,
+.atwork var,
+.atworkFullWidth var,
+.time var,
+.Standards var,
+div.python var {
+  color: var(--var-color-on-tint);
 }
 
 .todo {
@@ -984,7 +1044,7 @@ th {
   color: #00c;
 }
 .green {
-  color: #0d0;
+  color: #148a00; /* was #0d0 (1.9:1 on white) */
 }
 .darkgreen {
   color: #060;
@@ -993,7 +1053,7 @@ th {
   color: #c00;
 }
 .orange {
-  color: #f60;
+  color: #ce4c00; /* was #f60 (2.9:1 on white) */
 }
 .purple {
   color: #606;
@@ -1183,7 +1243,7 @@ a.expansion-menu {
 }
 a.expansion-menu:visited h4,
 a.expansion-menu:visited {
-  color: #248694;
+  color: #297694; /* site visited-link color; was #248694 (4.3:1) */
 }
 a.expansion-menu h4::after,
 a.expansion-menu::after {
