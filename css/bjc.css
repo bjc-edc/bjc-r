@@ -58,6 +58,15 @@ a,
   color: #3056AA; /* color: #28499F; */
 }
 
+/* Old-style named anchors (<a name="x" class="anchor">&nbsp;</a>) are link
+ * targets, not links. Bootstrap only resets these when they have no class, so
+ * the class="anchor" ones showed an underlined space. New pages should put an
+ * id on the heading instead; see docs/style_guide.html#anchors. */
+a:not([href]) {
+  color: inherit;
+  text-decoration: none;
+}
+
 a.btn,
 .dialogue a.btn {
   text-decoration: none
@@ -172,7 +181,24 @@ table.unicode-table > thead > tr > th {
   display: block;
   color: inherit; /* resets the color */
   border: none;
-  margin: 0px;
+  margin: 0 0 0.75rem;
+}
+
+/* A list usually continues the sentence before it ("...a specific
+ * coordinate:"), so tuck it up close to that text and leave room after it
+ * so the text that follows doesn't look like another list item.
+ * See https://github.com/bjc-edc/bjc-r/issues/407 */
+.full p:has(+ ul),
+.full p:has(+ ol) {
+  margin-bottom: 0.25rem;
+}
+
+/* Nested lists and lists that end a box don't need the extra space after. */
+.full li > ul,
+.full li > ol,
+.full ul:last-child,
+.full ol:last-child {
+  margin-bottom: 0;
 }
 
 .teacher-guide .topic > section > ol {
