@@ -1,0 +1,209 @@
+/* Inline developer edit mode (llab/script/dev-edit.js). Localhost only. */
+
+.dev-edit-ui {
+  --dev-edit-accent: #0b5ed7;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-size: 14px;
+  line-height: 1.4;
+  color: #212529;
+  text-align: left;
+}
+
+.dev-edit-launcher {
+  position: fixed;
+  left: 12px;
+  bottom: 12px;
+  z-index: 1080;
+  color: #fff;
+}
+
+/* Make room for the panel instead of covering the page with it. */
+html.dev-edit-on body,
+html.dev-edit-on .navbar.fixed-top {
+  max-width: calc(100vw - 340px);
+}
+
+.dev-edit-panel {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 340px;
+  z-index: 1080;
+  overflow-y: auto;
+  padding: 12px 14px 24px;
+  background: #fff;
+  border-left: 3px solid var(--dev-edit-accent);
+  box-shadow: -4px 0 12px rgba(0, 0, 0, 0.12);
+}
+
+.dev-edit-ui header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.dev-edit-ui h2 {
+  flex: 1;
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.dev-edit-ui h3 {
+  margin: 16px 0 6px;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.dev-edit-ui p {
+  margin: 0 0 6px;
+}
+
+.dev-edit-ui .form-label {
+  margin: 0;
+  font-size: 13px;
+}
+
+.dev-edit-path {
+  margin-top: 10px !important;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+.dev-edit-meta {
+  color: #595f64;
+  font-size: 12px;
+}
+
+.dev-edit-tag {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 0 6px;
+  border-radius: 8px;
+  background: #e7f1ff;
+  color: #0a3d91;
+}
+
+.dev-edit-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dev-edit-list li {
+  display: flex;
+  gap: 8px;
+  padding: 8px 0;
+  border-top: 1px solid #dee2e6;
+}
+
+.dev-edit-list li > div {
+  flex: 1;
+  min-width: 0;
+}
+
+.dev-edit-note-text {
+  overflow-wrap: anywhere;
+}
+
+.dev-edit-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.dev-edit-row .form-control {
+  flex: 1;
+  min-width: 120px;
+}
+
+.dev-edit-list .btn-link {
+  padding: 0;
+}
+
+.dev-edit-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 12px 0;
+}
+
+.dev-edit-actions p {
+  flex-basis: 100%;
+}
+
+.dev-edit-panel details {
+  margin-top: 16px;
+}
+
+.dev-edit-panel summary {
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.dev-edit-dialog {
+  width: min(760px, 92vw);
+  max-height: 90vh;
+  padding: 16px 18px;
+  border: 0;
+  border-radius: 8px;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.35);
+}
+
+.dev-edit-dialog::backdrop {
+  background: rgba(0, 0, 0, 0.35);
+}
+
+.dev-edit-source {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 13px;
+  white-space: pre;
+  overflow-wrap: normal;
+  overflow-x: auto;
+}
+
+.dev-edit-status {
+  min-height: 1.4em;
+  margin-top: 10px !important;
+}
+
+.dev-edit-toast {
+  position: fixed;
+  left: 50%;
+  bottom: 20px;
+  z-index: 1090;
+  transform: translateX(-50%);
+  max-width: 80vw;
+  padding: 8px 14px;
+  border-radius: 6px;
+  background: #1c1f23;
+  color: #fff;
+}
+
+.dev-edit-toast-error {
+  background: #b02a37;
+}
+
+/* What a click would select. Outlines, so nothing on the page moves. */
+html.dev-edit-on .dev-edit-hover {
+  outline: 2px solid var(--dev-edit-accent, #0b5ed7);
+  outline-offset: 2px;
+  cursor: pointer;
+}
+
+.dev-edit-flash {
+  outline: 3px solid #f59f00 !important;
+  outline-offset: 2px;
+}
+
+@media print {
+  .dev-edit-ui {
+    display: none !important;
+  }
+}

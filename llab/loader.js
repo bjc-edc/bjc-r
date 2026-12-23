@@ -105,6 +105,13 @@ llab.paths.scripts = [
     "script/quiz.js",                // all quiz item types load after multiplechoice.js
 ];
 
+// The inline developer edit mode. It needs ./run-server to do anything, so
+// it is never sent to anyone reading the published site.
+if (llab.isLocalEnvironment()) {
+    llab.paths.css_files.push('css/dev-edit.css');
+    llab.paths.scripts.push('script/dev-edit.js');
+}
+
 ///////// OPTIONAL LIBRARIES:
 llab.optionalLibs = {
     katex: {
