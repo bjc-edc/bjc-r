@@ -25,6 +25,11 @@ on:
         type: string
         default: ''
 
+env:
+  # The same minor version as .tool-versions. The exact patch pinned there is
+  # not built for every runner image, so setup-python picks the newest one.
+  PYTHON_VERSION: '3.11'
+
 jobs:
   tests:
     if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository
@@ -34,7 +39,7 @@ jobs:
       - uses: actions/checkout@v6
       - uses: actions/setup-python@v7
         with:
-          python-version-file: .tool-versions
+          python-version: ${{ env.PYTHON_VERSION }}
           cache: pip
           cache-dependency-path: utilities/jupyterbook/requirements.txt
       - run: pip install -r utilities/jupyterbook/requirements.txt
@@ -53,7 +58,7 @@ jobs:
       - uses: actions/checkout@v6
       - uses: actions/setup-python@v7
         with:
-          python-version-file: .tool-versions
+          python-version: ${{ env.PYTHON_VERSION }}
           cache: pip
           cache-dependency-path: utilities/jupyterbook/requirements.txt
       - run: pip install -r utilities/jupyterbook/requirements.txt
@@ -76,7 +81,7 @@ jobs:
       - uses: actions/checkout@v6
       - uses: actions/setup-python@v7
         with:
-          python-version-file: .tool-versions
+          python-version: ${{ env.PYTHON_VERSION }}
           cache: pip
           cache-dependency-path: utilities/jupyterbook/requirements.txt
       - uses: actions/setup-node@v7
