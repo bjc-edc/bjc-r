@@ -1,0 +1,114 @@
+name: Jupyter Book
+
+# Builds the books in books/ (see books/README.md).
+#
+# Every push builds them, so a page that breaks the build is caught here.
+# Publishing is a separate, manual step: run this workflow by hand with
+# "Publish to GitHub Pages" checked. That replaces whatever GitHub Pages is
+# serving for this repository with the built site, and needs Pages to be set
+# to deploy from GitHub Actions (Settings > Pages > Source).
+
+on:
+  push:
+  # A push to a fork does not run workflows here, so a PR from a fork needs
+  # this event to get CI. Each job skips it for branches in this repository,
+  # which `push` already covers, so those PRs do not run everything twice.
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish to GitHub Pages
+        type: boolean
+        default: false
+      courses_url:
+        description: Public URL of the courses/ folder (blank = the URL in courses.yml)
+        type: string
+        default: ''
+
+jobs:
+  tests:
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository
+    name: Converter tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v7
+        with:
+          python-version-file: .tool-versions
+          cache: pip
+          cache-dependency-path: utilities/jupyterbook/requirements.txt
+      - run: pip install -r utilities/jupyterbook/requirements.txt
+      - name: unit tests
+        run: python -m unittest discover -s utilities/jupyterbook
+
+  up-to-date:
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository
+    name: Books match the llab pages
+    runs-on: ubuntu-latest
+    # Reports rather than blocks, like the summaries check in build-tools.yml:
+    # an llab page can be edited before the books are regenerated. Delete this
+    # job once the llab pages are retired and the Markdown is edited directly.
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v7
+        with:
+          python-version-file: .tool-versions
+          cache: pip
+          cache-dependency-path: utilities/jupyterbook/requirements.txt
+      - run: pip install -r utilities/jupyterbook/requirements.txt
+      - name: regenerate the books
+        run: python utilities/jupyterbook/convert.py
+      - name: check the committed books match
+        run: |
+          if [ -n "$(git status --porcelain books)" ]; then
+            echo "::warning::The books in books/ are out of date."
+            echo "Run: python utilities/jupyterbook/convert.py"
+            git status --short books | head -50
+            exit 1
+          fi
+
+  build:
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository
+    name: Build the books
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v7
+        with:
+          python-version-file: .tool-versions
+          cache: pip
+          cache-dependency-path: utilities/jupyterbook/requirements.txt
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - run: pip install -r utilities/jupyterbook/requirements.txt
+      - name: build every book
+        env:
+          COURSES_URL: ${{ inputs.courses_url }}
+        run: |
+          if [ -n "$COURSES_URL" ]; then
+            python utilities/jupyterbook/build.py --courses-url "$COURSES_URL"
+          else
+            python utilities/jupyterbook/build.py
+          fi
+      - name: upload the site
+        if: github.event_name == 'workflow_dispatch' && inputs.publish
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: _site
+
+  publish:
+    if: github.event_name == 'workflow_dispatch' && inputs.publish
+    name: Publish to GitHub Pages
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5
