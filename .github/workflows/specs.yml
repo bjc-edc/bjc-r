@@ -79,3 +79,15 @@ jobs:
           bundler-cache: true
       - name: self-check feedback tests
         run: bundle exec rspec utilities/specs/self_check_feedback_spec.rb
+
+  # The edit API behind the inline developer edit mode (./run-server).
+  dev-edit:
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+      - name: dev edit mode tests
+        run: python3 -m unittest discover -s utilities/specs -p 'test_*.py' -v
