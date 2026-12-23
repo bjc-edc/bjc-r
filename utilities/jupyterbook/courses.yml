@@ -1,0 +1,83 @@
+# The Jupyter Book 2 books that utilities/jupyterbook/convert.py generates
+# under books/, and where each one gets its pages from.
+#
+# BJC has four courses. The CSP course also has a Spanish translation, and a
+# Jupyter Book is in one language, so that translation is a book of its own
+# (csp-es) that belongs to the csp course.
+
+site:
+  # Where the built books are published. Links from one book to another are
+  # written as `course:<book>/<page>` and resolved against this URL when a
+  # book is built (override with the BJC_COURSES_URL environment variable).
+  courses_url: https://bjc.edc.org/bjc-r/courses
+  # Where files that are not part of any book live: Snap! project files,
+  # and the legacy pages that were not converted.
+  legacy_url: https://bjc.edc.org/bjc-r
+  # Other addresses of the same site; absolute links to them are treated as
+  # links into this repository.
+  legacy_hosts: [bjc.edc.org, bjc.berkeley.edu]
+  github: https://github.com/bjc-edc/bjc-r
+
+courses:
+  csp: BJC CSP (AP Computer Science Principles)
+  csp-teacher: BJC CSP Teacher Guide
+  sparks: BJC Sparks (middle school and early high school)
+  sparks-teacher: BJC Sparks Teacher Guide
+
+books:
+  - id: csp
+    course: csp
+    language: en
+    title: The Beauty and Joy of Computing
+    short_title: BJC
+    description: An AP Computer Science Principles curriculum from UC Berkeley and EDC.
+    # The llab course page that lists this book's units, in order.
+    source: course/bjc4nyc.html
+    # Legacy folders whose pages belong to this book, and where they land in
+    # it. The longest matching `from` across all books wins.
+    roots:
+      - { from: cur/programming/, to: '' }
+      - { from: cur/, to: '' }
+
+  - id: csp-es
+    course: csp
+    language: es
+    title: La belleza y alegría de la informática
+    short_title: BJC en Español
+    description: Un currículo de AP Computer Science Principles de UC Berkeley y EDC.
+    source: course/bjc4nyc.es.html
+    roots:
+      - { from: cur/programming/, to: '' }
+      - { from: cur/, to: '' }
+
+  - id: csp-teacher
+    course: csp-teacher
+    language: en
+    title: Beauty and Joy of Computing Teacher Guide
+    short_title: BJC Teacher Guide
+    description: The teacher guide for the BJC AP Computer Science Principles curriculum.
+    source: course/bjc4nyc_teacher.html
+    roots:
+      - { from: cur/teaching-guide/, to: '' }
+      - { from: cur/updates.html, to: updates.html }
+
+  - id: sparks
+    course: sparks
+    language: en
+    title: Beauty and Joy of Computing Sparks
+    short_title: BJC Sparks
+    description: A computer science curriculum for middle school and early high school.
+    source: course/sparks.html
+    roots:
+      - { from: sparks/student-pages/, to: '' }
+
+  - id: sparks-teacher
+    course: sparks-teacher
+    language: en
+    title: Beauty and Joy of Computing Sparks Teacher Guide
+    short_title: BJC Sparks Teacher Guide
+    description: The teacher guide for the BJC Sparks curriculum.
+    source: course/sparks-teacher.html
+    roots:
+      - { from: sparks/teaching-guide/, to: '' }
+      - { from: sparks/design-principles.html, to: design-principles.html }

@@ -90,6 +90,26 @@ security add-trusted-cert -r trustRoot -k ~/Library/Keychains/login.keychain-db 
 like [mkcert](https://github.com/FiloSottile/mkcert) can install a local CA once
 and issue certificates your browser trusts without a prompt.)
 
+## Jupyter Book 2
+
+The four courses — BJC CSP (in English and Spanish), the CSP Teacher Guide,
+BJC Sparks, and the Sparks Teacher Guide — are also built as
+[Jupyter Book 2](https://jupyterbook.org) books from the Markdown in `books/`.
+
+```sh
+pip install -r utilities/jupyterbook/requirements.txt
+python utilities/jupyterbook/build.py --serve 8080
+```
+
+That builds every book into `_site/` and serves it at
+[http://localhost:8080/bjc-r/courses/](http://localhost:8080/bjc-r/courses/).
+It needs Python 3.11 and Node.js 22 or newer.
+
+For now the Markdown is generated from the llab pages: after editing a page
+in `cur/`, `sparks/` or `topic/`, run `python utilities/jupyterbook/convert.py`
+to update `books/`. **[`books/README.md`](books/README.md)** explains the
+layout, how to write pages, and what changes when the llab pages are retired.
+
 ## Contributing
 
 ### [Review the Contributing and Authorship Guide][contributing].
