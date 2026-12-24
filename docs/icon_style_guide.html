@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8">
+        <script type="text/javascript" src="/bjc-r/llab/loader.js"></script>
+        <title>BJC Icon Style Guide</title>
+        <style>
+            /* Layout for this page only. The icon styles themselves are in /css/bjc.css. */
+            /* Long samples wrap instead of scrolling sideways. */
+            pre { width: fit-content; max-width: 100%; }
+            pre code { white-space: pre-wrap; overflow-wrap: anywhere; }
+            table.icon-table th { padding: 0 1.5em 0 6px; font-weight: bold; text-align: left; border: 0; border-bottom: 1px solid #ddd; white-space: nowrap; }
+            table.icon-table thead th { border-bottom: 2px solid #000; }
+            table.icon-table th[scope="rowgroup"] { padding-top: 0.75em; border-bottom: 0; }
+            /* position: keeps the old images' overlaid project names inside the scrolling area. */
+            table.icon-table td { position: relative; padding: 0 1em 0 0; border-bottom: 1px solid #ddd; }
+            table.icon-table td:last-child { min-width: 22em; }
+            /* An image that shrinks to fit loses the project name laid over it. */
+            table.icon-table img { max-width: none; }
+            table.icon-table div.saveAs, table.icon-table div.newProject { display: inline-block; }
+            /* The Spanish images place the name by html[lang="es"]; this page is in English. */
+            tbody[lang="es"] div.saveAs span.text { margin-left: 211px; padding-top: 1.13em; }
+            tbody[lang="es"] div.newProject span.text { margin-left: 445px; padding-top: 1.18em; }
+            .icon-sides { display: grid; grid-template-columns: 1fr 1fr; gap: 0 2em; }
+            .icon-sides > div > * { width: auto !important; margin-left: 0 !important; margin-right: 0 !important; }
+            @media (max-width: 800px) {
+                .icon-sides { grid-template-columns: 1fr; }
+            }
+        </style>
+    </head>
+    <body>
+        <h2>Icon Style Guide</h2>
+
+        <div class="sidenote">See also the main <a href="/bjc-r/docs/style_guide.html#icons">Style Guide</a>.</div>
+
+        <p>Icons are the peach pills for the things we say over and over: Talk with Your Partner, Save your work, Pair Programming Swap. Each one is a single tag, <code>&lt;bjc-icon&gt;</code>, that shows a picture with ordinary text beside it. This guide shows every icon next to the image it replaces.</p>
+        <p>The images still work, and most pages still use them. So far only the first two uses of each image in the curriculum have been changed to the new icons.</p>
+
+        <h3 id="how">Writing an Icon</h3>
+        <ul>
+            <li>
+                Choose an icon by name (they are all <a href="#all">listed below</a>). An empty tag shows the usual words for that name:
+                <pre><code>&lt;bjc-icon name="talk-with-your-partner"&gt;&lt;/bjc-icon&gt;</code></pre>
+                <bjc-icon name="talk-with-your-partner"></bjc-icon>
+            </li>
+            <li>
+                Add <code>mini</code> for the picture alone. The words are still there for screen readers, and show as a tooltip:
+                <pre><code>&lt;bjc-icon name="talk-with-your-partner" mini&gt;&lt;/bjc-icon&gt;</code></pre>
+                <bjc-icon name="talk-with-your-partner" mini></bjc-icon> Discuss what each expression does.
+            </li>
+            <li>
+                Name the project to save or to start with <code>project</code>:
+                <pre><code>&lt;bjc-icon name="save" project="U1L3-Squiral"&gt;&lt;/bjc-icon&gt;</code></pre>
+                <bjc-icon name="save" project="U1L3-Squiral"></bjc-icon>
+                <pre><code>&lt;bjc-icon name="new-project" project="U1L5-SpriteChase"&gt;&lt;/bjc-icon&gt;</code></pre>
+                <bjc-icon name="new-project" project="U1L5-SpriteChase"></bjc-icon>
+            </li>
+            <li>
+                For any other wording, type it between the tags:
+                <pre><code>&lt;bjc-icon name="save"&gt;Save. You will use this later.&lt;/bjc-icon&gt;</code></pre>
+                <bjc-icon name="save">Save. You will use this later.</bjc-icon>
+            </li>
+            <li>
+                A link goes around the icon, exactly as it went around the image, and gives it a navy outline:
+                <pre><code>&lt;a href="/bjc-r/prog/1-introduction/U1L2-Gossip.xml" class="run"&gt;&lt;bjc-icon name="load"&gt;&lt;/bjc-icon&gt;&lt;/a&gt;</code></pre>
+                <a href="/bjc-r/prog/1-introduction/U1L2-Gossip.xml" class="run"><bjc-icon name="load"></bjc-icon></a>
+            </li>
+            <li>
+                <code>imageRight</code>, <code>imageLeft</code> and <code>indent</code> position an icon just as they position an image:
+                <pre><code>&lt;bjc-icon name="tough-stuff" class="imageRight"&gt;&lt;/bjc-icon&gt;</code></pre>
+            </li>
+            <li>
+                <strong>Always write the closing tag.</strong> HTML has no <code>&lt;bjc-icon ... /&gt;</code> shorthand: without <code>&lt;/bjc-icon&gt;</code>, the rest of the paragraph or list item ends up inside the icon.
+            </li>
+        </ul>
+
+        <h4 id="typing">What You Type, Old and New</h4>
+        <ul>
+            <li>
+                A picture with its words:
+                <pre><code>&lt;img class="inline" src="/bjc-r/img/icons/talk-with-your-partner.png"
+    alt="Talk with Your Partner" title="Talk with Your Partner" /&gt;</code></pre>
+                <pre><code>&lt;bjc-icon name="talk-with-your-partner"&gt;&lt;/bjc-icon&gt;</code></pre>
+            </li>
+            <li>
+                Naming a project:
+                <pre><code>&lt;div class="saveAs"&gt;&lt;span class="text"&gt;"U1L3-Squiral"&lt;/span&gt;&lt;img class="inline"
+    src="/bjc-r/img/icons/save-this-as.png" alt="Save your work as U1L3-Squiral"
+    title="Save your work as U1L3-Squiral" /&gt;&lt;/div&gt;</code></pre>
+                <pre><code>&lt;bjc-icon name="save" project="U1L3-Squiral"&gt;&lt;/bjc-icon&gt;</code></pre>
+            </li>
+            <li>
+                Loading a starter project:
+                <pre><code>&lt;a href="/bjc-r/prog/1-introduction/U1L2-Gossip.xml" class="run"&gt;&lt;img class="inline"
+    src="/bjc-r/img/icons/load-save.png" alt="Click here to load a starter project. Then save it."
+    title="Click here to load a starter project. Then save it."&gt;&lt;/a&gt;</code></pre>
+                <pre><code>&lt;a href="/bjc-r/prog/1-introduction/U1L2-Gossip.xml" class="run"&gt;&lt;bjc-icon name="load"&gt;&lt;/bjc-icon&gt;&lt;/a&gt;</code></pre>
+            </li>
+        </ul>
+
+        <h3 id="all">Every Icon, Old and New</h3>
+        <p>Under each name, the image and its small version are on the left, and the new icon and its <code>mini</code> form are on the right. <code>load</code> and <code>new-project</code> share a picture, as the images did.</p>
+        <div class="table-responsive">
+            <table class="icon-table">
+                <thead><tr><th scope="col">Old</th><th scope="col">New</th></tr></thead>
+                <tbody>
+                    <tr><th colspan="2" scope="rowgroup"><code>gather-materials</code></th></tr>
+                    <tr><td><img class="inline" src="/bjc-r/img/icons/gather-materials.png" alt="Gather materials." /> <img class="inline" src="/bjc-r/img/icons/gather-materials-mini.png" alt="Gather materials." /></td><td><bjc-icon name="gather-materials"></bjc-icon> <bjc-icon name="gather-materials" mini></bjc-icon></td></tr>
+                </tbody>
+                <tbody>
+                    <tr><th colspan="2" scope="rowgroup"><code>headphones</code></th></tr>
+                    <tr><td><img class="inline" src="/bjc-r/img/icons/headphones.png" alt="Set Up Your Headphones or Speakers" /> <img class="inline" src="/bjc-r/img/icons/headphones-mini.png" alt="Set Up Your Headphones or Speakers" /></td><td><bjc-icon name="headphones"></bjc-icon> <bjc-icon name="headphones" mini></bjc-icon></td></tr>
+                </tbody>
+                <tbody>
+                    <tr><th colspan="2" scope="rowgroup"><code>import-tools</code></th></tr>
+                    <tr><td><img class="inline" src="/bjc-r/img/icons/import-tools.png" alt="Import Tools" /> <img class="inline" src="/bjc-r/img/icons/import-tools-mini.png" alt="Import Tools" /></td><td><bjc-icon name="import-tools"></bjc-icon> <bjc-icon name="import-tools" mini></bjc-icon></td></tr>
+                </tbody>
+                <tbody>
+                    <tr><th colspan="2" scope="rowgroup"><code>load</code></th></tr>
+                    <tr><td><a href="/bjc-r/prog/1-introduction/U1L2-Gossip.xml" class="run"><img class="inline" src="/bjc-r/img/icons/load-save.png" alt="Click here to load a starter project. Then save it." /></a></td><td><a href="/bjc-r/prog/1-introduction/U1L2-Gossip.xml" class="run"><bjc-icon name="load"></bjc-icon></a> <bjc-icon name="load" mini></bjc-icon></td></tr>
+                </tbody>
+                <tbody>
+                    <tr><th colspan="2" scope="rowgroup"><code>new-project</code></th></tr>
+                    <tr><td><div class="newProject"><span class="text">"U1L5-SpriteChase"</span><img src="/bjc-r/img/icons/new-project-called.png" alt="Start a new project. Save it as U1L5-SpriteChase" /></div> <img class="inline" src="/bjc-r/img/icons/new-project-mini.png" alt="Start a new project." /></td><td><bjc-icon name="new-project" project="U1L5-SpriteChase"></bjc-icon> <bjc-icon name="new-project" mini></bjc-icon></td></tr>
+                </tbody>
+                <tbody>
+                    <tr><th colspan="2" scope="rowgroup"><code>pair-programming-swap</code></th></tr>
+                    <tr><td><img class="inline" src="/bjc-r/img/icons/pair-programming-swap.png" alt="Pair Programming Swap" /> <img class="inline" src="/bjc-r/img/icons/pair-programming-swap-mini.png" alt="Pair Programming Swap" /></td><td><bjc-icon name="pair-programming-swap"></bjc-icon> <bjc-icon name="pair-programming-swap" mini></bjc-icon></td></tr>
+                </tbody>
+                <tbody>
+                    <tr><th colspan="2" scope="rowgroup"><code>predict</code></th></tr>
+                    <tr><td><img class="inline" src="/bjc-r/img/icons/predict.png" alt="Predict what will happen." /> <img class="inline" src="/bjc-r/img/icons/predict-mini.png" alt="Predict what will happen." /></td><td><bjc-icon name="predict"></bjc-icon> <bjc-icon name="predict" mini></bjc-icon></td></tr>
+                </tbody>
+                <tbody>
+                    <tr><th colspan="2" scope="rowgroup"><code>read-more</code></th></tr>
+                    <tr><td><img class="inline" src="/bjc-r/img/icons/read-more.png" alt="Read More" /> <img class="inline" src="/bjc-r/img/icons/read-more-mini.png" alt="Read More" /></td><td><bjc-icon name="read-more"></bjc-icon> <bjc-icon name="read-more" mini></bjc-icon></td></tr>
+                </tbody>
+                <tbody>
+                    <tr><th colspan="2" scope="rowgroup"><code>save</code></th></tr>
+                    <tr><td><img class="inline" src="/bjc-r/img/icons/save-now.png" alt="Save your work." /> <img class="inline" src="/bjc-r/img/icons/save-mini.png" alt="Save your work." /></td><td><bjc-icon name="save"></bjc-icon> <bjc-icon name="save" mini></bjc-icon></td></tr>
+                </tbody>
+                <tbody>
+                    <tr><th colspan="2" scope="rowgroup"><code>share-your-work</code></th></tr>
+                    <tr><td><img class="inline" src="/bjc-r/img/icons/share-your-work.png" alt="Share Your Work" /> <img class="inline" src="/bjc-r/img/icons/share-your-work-mini.png" alt="Share Your Work" /></td><td><bjc-icon name="share-your-work"></bjc-icon> <bjc-icon name="share-your-work" mini></bjc-icon></td></tr>
+                </tbody>
+                <tbody>
+                    <tr><th colspan="2" scope="rowgroup"><code>take-turns-speaking</code></th></tr>
+                    <tr><td><img class="inline" src="/bjc-r/img/icons/take-turns-speaking-mini.gif" alt="Take Turns Speaking" /></td><td><bjc-icon name="take-turns-speaking"></bjc-icon> <bjc-icon name="take-turns-speaking" mini></bjc-icon></td></tr>
+                </tbody>
+                <tbody>
+                    <tr><th colspan="2" scope="rowgroup"><code>talk-with-another-pair</code></th></tr>
+                    <tr><td><img class="inline" src="/bjc-r/img/icons/talk-with-another-pair.png" alt="Talk with Another Pair" /> <img class="inline" src="/bjc-r/img/icons/talk-with-another-pair-mini.png" alt="Talk with Another Pair" /></td><td><bjc-icon name="talk-with-another-pair"></bjc-icon> <bjc-icon name="talk-with-another-pair" mini></bjc-icon></td></tr>
+                </tbody>
+                <tbody>
+                    <tr><th colspan="2" scope="rowgroup"><code>talk-with-your-partner</code></th></tr>
+                    <tr><td><img class="inline" src="/bjc-r/img/icons/talk-with-your-partner.png" alt="Talk with Your Partner" /> <img class="inline" src="/bjc-r/img/icons/talk-with-your-partner-mini.png" alt="Talk with Your Partner" /></td><td><bjc-icon name="talk-with-your-partner"></bjc-icon> <bjc-icon name="talk-with-your-partner" mini></bjc-icon></td></tr>
+                </tbody>
+                <tbody>
+                    <tr><th colspan="2" scope="rowgroup"><code>teachers-choice</code></th></tr>
+                    <tr><td><img class="inline" src="/bjc-r/img/icons/teachers-choice.png" alt="Teacher's Choice" /> <img class="inline" src="/bjc-r/img/icons/teachers-choice-mini.png" alt="Teacher's Choice" /></td><td><bjc-icon name="teachers-choice"></bjc-icon> <bjc-icon name="teachers-choice" mini></bjc-icon></td></tr>
+                </tbody>
+                <tbody>
+                    <tr><th colspan="2" scope="rowgroup"><code>tough-stuff</code></th></tr>
+                    <tr><td><img class="inline" src="/bjc-r/img/icons/tough-stuff.png" alt="Tough Stuff" /> <img class="inline" src="/bjc-r/img/icons/tough-stuff-mini.png" alt="Tough Stuff" /></td><td><bjc-icon name="tough-stuff"></bjc-icon> <bjc-icon name="tough-stuff" mini></bjc-icon></td></tr>
+                </tbody>
+                <tbody>
+                    <tr><th colspan="2" scope="rowgroup"><code>work-by-yourself</code></th></tr>
+                    <tr><td><img class="inline" src="/bjc-r/img/icons/work-by-yourself.png" alt="Work by Yourself" /> <img class="inline" src="/bjc-r/img/icons/work-by-yourself-mini.png" alt="Work by Yourself" /></td><td><bjc-icon name="work-by-yourself"></bjc-icon> <bjc-icon name="work-by-yourself" mini></bjc-icon></td></tr>
+                </tbody>
+                <tbody>
+                    <tr><th colspan="2" scope="rowgroup"><code>work-with-a-partner</code></th></tr>
+                    <tr><td><img class="inline" src="/bjc-r/img/icons/work-with-a-partner.png" alt="Work with a Partner" /> <img class="inline" src="/bjc-r/img/icons/work-with-a-partner-mini.png" alt="Work with a Partner" /></td><td><bjc-icon name="work-with-a-partner"></bjc-icon> <bjc-icon name="work-with-a-partner" mini></bjc-icon></td></tr>
+                </tbody>
+                <tbody>
+                    <tr><th colspan="2" scope="rowgroup"><code>write-in-journal</code></th></tr>
+                    <tr><td><img class="inline" src="/bjc-r/img/icons/write-in-journal.png" alt="Write in Your Journal." /> <img class="inline" src="/bjc-r/img/icons/write-in-journal-mini.png" alt="Write in Your Journal." /></td><td><bjc-icon name="write-in-journal"></bjc-icon> <bjc-icon name="write-in-journal" mini></bjc-icon></td></tr>
+                </tbody>
+                <tbody>
+                    <tr><th colspan="2" scope="rowgroup"><code>write-out-thoughts</code></th></tr>
+                    <tr><td><img class="inline" src="/bjc-r/img/icons/write-out-thoughts.png" alt="Write out your thoughts." /> <img class="inline" src="/bjc-r/img/icons/write-out-thoughts-mini.png" alt="Write out your thoughts." /></td><td><bjc-icon name="write-out-thoughts"></bjc-icon> <bjc-icon name="write-out-thoughts" mini></bjc-icon></td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <h4 id="words">Other Wording</h4>
+        <p>The images that said something other than the usual words, and the tag that says the same thing.</p>
+        <div class="table-responsive">
+            <table class="icon-table">
+                <thead><tr><th scope="col">Old</th><th scope="col">New</th></tr></thead>
+                <tbody>
+                    <tr><td><img class="inline" src="/bjc-r/img/icons/good-time-to-save.png" alt="Now is a good time to save your work..." /></td><td><bjc-icon name="save">Now is a good time to save your work...</bjc-icon><pre><code>&lt;bjc-icon name="save"&gt;Now is a good time to save your work...&lt;/bjc-icon&gt;</code></pre></td></tr>
+                    <tr><td><img class="inline" src="/bjc-r/img/icons/save-use-later.png" alt="Save. You will use this later." /></td><td><bjc-icon name="save">Save. You will use this later.</bjc-icon><pre><code>&lt;bjc-icon name="save"&gt;Save. You will use this later.&lt;/bjc-icon&gt;</code></pre></td></tr>
+                    <tr><td><div class="saveAs"><span class="text">"U1L3-Squiral"</span><img src="/bjc-r/img/icons/save-this-as.png" alt="Save this as U1L3-Squiral" /></div></td><td><bjc-icon name="save" project="U1L3-Squiral"></bjc-icon><pre><code>&lt;bjc-icon name="save" project="U1L3-Squiral"&gt;&lt;/bjc-icon&gt;</code></pre></td></tr>
+                    <tr><td><img class="inline" src="/bjc-r/img/icons/pair-programming-swap-reminder.png" alt="Remember to Do Pair Programming Swaps" /></td><td><bjc-icon name="pair-programming-swap">Remember to Do Pair Programming Swaps</bjc-icon><pre><code>&lt;bjc-icon name="pair-programming-swap"&gt;Remember to Do Pair Programming Swaps&lt;/bjc-icon&gt;</code></pre></td></tr>
+                    <tr><td><a href="/bjc-r/prog/1-introduction/U1L2-Gossip.xml" class="run"><img class="inline" src="/bjc-r/img/icons/load.png" alt="Click here to load a starter project." /></a></td><td><a href="/bjc-r/prog/1-introduction/U1L2-Gossip.xml" class="run"><bjc-icon name="load"><u>Click here</u> to load a starter project.</bjc-icon></a><pre><code>&lt;a href="/bjc-r/prog/1-introduction/U1L2-Gossip.xml" class="run"&gt;&lt;bjc-icon name="load"&gt;&lt;u&gt;Click here&lt;/u&gt; to load a starter project.&lt;/bjc-icon&gt;&lt;/a&gt;</code></pre></td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <h3 id="outline">Links and Outlines</h3>
+        <p>An icon that is a link gets a heavy navy outline, and only the words to click are underlined: in your own wording, put <code>&lt;u&gt;</code> around them. The old image had a red outline; <code>outline="red"</code> gives an icon that instead. Either outline can also go on an icon that is not a link, with <code>outline="navy"</code> or <code>outline="red"</code>.</p>
+        <div class="table-responsive">
+            <table class="icon-table">
+                <tbody>
+                    <tr><th scope="row">Old</th><td><a href="/bjc-r/prog/1-introduction/U1L2-Gossip.xml" class="run"><img class="inline" src="/bjc-r/img/icons/load-save.png" alt="Click here to load a starter project. Then save it." /></a> <img class="inline" src="/bjc-r/img/icons/save-now.png" alt="Save your work." /></td></tr>
+                    <tr><th scope="row">New</th><td><a href="/bjc-r/prog/1-introduction/U1L2-Gossip.xml" class="run"><bjc-icon name="load"></bjc-icon></a> <bjc-icon name="save" outline="navy"></bjc-icon></td></tr>
+                    <tr><th scope="row">New, red</th><td><a href="/bjc-r/prog/1-introduction/U1L2-Gossip.xml" class="run"><bjc-icon name="load" outline="red"></bjc-icon></a> <bjc-icon name="save" outline="red"></bjc-icon></td></tr>
+                </tbody>
+            </table>
+        </div>
+        <pre><code>&lt;a href="/bjc-r/prog/1-introduction/U1L2-Gossip.xml" class="run"&gt;&lt;bjc-icon name="load" outline="red"&gt;&lt;/bjc-icon&gt;&lt;/a&gt;
+&lt;a href="/bjc-r/prog/1-introduction/U1L2-Gossip.xml" class="run"&gt;&lt;bjc-icon name="load"&gt;&lt;u&gt;Click here&lt;/u&gt; to load a starter project.&lt;/bjc-icon&gt;&lt;/a&gt;
+&lt;bjc-icon name="save" outline="navy"&gt;&lt;/bjc-icon&gt;</code></pre>
+
+        <h3 id="spanish">Spanish</h3>
+        <p>The same pictures, with the words from the Spanish images. On a Spanish page an empty tag shows these words by itself; this page is in English, so they are typed out here. Gather Materials, Take Turns Speaking and Teacher's Choice had no Spanish image, and still show English.</p>
+        <div class="table-responsive">
+            <table class="icon-table">
+                <thead><tr><th scope="col">Old</th><th scope="col">New</th></tr></thead>
+                <tbody lang="es">
+                    <tr><td><img class="inline" src="/bjc-r/img/icons/good-time-to-save.es.png" alt="Ahora es un buen momento para guardar tu trabajo" /></td><td><bjc-icon name="save">Ahora es un buen momento para guardar tu trabajo</bjc-icon></td></tr>
+                    <tr><td><img class="inline" src="/bjc-r/img/icons/headphones.es.png" alt="Conecta tus auriculares o altavoces" /></td><td><bjc-icon name="headphones">Conecta tus auriculares o altavoces</bjc-icon></td></tr>
+                    <tr><td><img class="inline" src="/bjc-r/img/icons/import-tools.es.png" alt="Importa las herramientas" /></td><td><bjc-icon name="import-tools">Importa las herramientas</bjc-icon></td></tr>
+                    <tr><td><a href="/bjc-r/prog/1-introduction/U1L2-Gossip.xml" class="run"><img class="inline" src="/bjc-r/img/icons/load-save.es.png" alt="Haz clic para cargar un proyecto nuevo. Entonces guárdalo." /></a></td><td><a href="/bjc-r/prog/1-introduction/U1L2-Gossip.xml" class="run"><bjc-icon name="load"><u>Haz clic</u> para cargar un proyecto nuevo. Entonces guárdalo.</bjc-icon></a></td></tr>
+                    <tr><td><a href="/bjc-r/prog/1-introduction/U1L2-Gossip.xml" class="run"><img class="inline" src="/bjc-r/img/icons/load.es.png" alt="Haz clic para cargar un proyecto nuevo." /></a></td><td><a href="/bjc-r/prog/1-introduction/U1L2-Gossip.xml" class="run"><bjc-icon name="load"><u>Haz clic</u> para cargar un proyecto nuevo.</bjc-icon></a></td></tr>
+                    <tr><td><div class="newProject"><span class="text">"U1L5-SeguirObjeto"</span><img src="/bjc-r/img/icons/new-project-called.es.png" alt="Empieza un proyecto nuevo. Guárdalo como U1L5-SeguirObjeto" /></div></td><td><bjc-icon name="new-project">Empieza un proyecto nuevo. Guárdalo como <span>"U1L5-SeguirObjeto"</span></bjc-icon></td></tr>
+                    <tr><td><img class="inline" src="/bjc-r/img/icons/pair-programming-swap-reminder.es.png" alt="Recuerden intercambiar su pareja de programación" /></td><td><bjc-icon name="pair-programming-swap">Recuerden intercambiar su pareja de programación</bjc-icon></td></tr>
+                    <tr><td><img class="inline" src="/bjc-r/img/icons/pair-programming-swap.es.png" alt="Intercambio de pareja de programación" /></td><td><bjc-icon name="pair-programming-swap">Intercambio de pareja de programación</bjc-icon></td></tr>
+                    <tr><td><img class="inline" src="/bjc-r/img/icons/predict.es.png" alt="Predigan qué pasará" /></td><td><bjc-icon name="predict">Predigan qué pasará</bjc-icon></td></tr>
+                    <tr><td><img class="inline" src="/bjc-r/img/icons/read-more.es.png" alt="Leer más" /></td><td><bjc-icon name="read-more">Leer más</bjc-icon></td></tr>
+                    <tr><td><img class="inline" src="/bjc-r/img/icons/save-now.es.png" alt="Guarda tu trabajo" /></td><td><bjc-icon name="save">Guarda tu trabajo</bjc-icon></td></tr>
+                    <tr><td><div class="saveAs"><span class="text">"U1L3-Cuadriral"</span><img src="/bjc-r/img/icons/save-this-as.es.png" alt="Guárdalo como U1L3-Cuadriral" /></div></td><td><bjc-icon name="save">Guárdalo como <span>"U1L3-Cuadriral"</span></bjc-icon></td></tr>
+                    <tr><td><img class="inline" src="/bjc-r/img/icons/save-use-later.es.png" alt="Guárdalo. Lo utilizarás más adelante." /></td><td><bjc-icon name="save">Guárdalo. Lo utilizarás más adelante.</bjc-icon></td></tr>
+                    <tr><td><img class="inline" src="/bjc-r/img/icons/share-your-work.es.png" alt="Comparten su trabajo" /></td><td><bjc-icon name="share-your-work">Comparten su trabajo</bjc-icon></td></tr>
+                    <tr><td><img class="inline" src="/bjc-r/img/icons/talk-with-another-pair.es.png" alt="Hablen con otra pareja" /></td><td><bjc-icon name="talk-with-another-pair">Hablen con otra pareja</bjc-icon></td></tr>
+                    <tr><td><img class="inline" src="/bjc-r/img/icons/talk-with-your-partner.es.png" alt="Habla con tu compañero" /></td><td><bjc-icon name="talk-with-your-partner">Habla con tu compañero</bjc-icon></td></tr>
+                    <tr><td><img class="inline" src="/bjc-r/img/icons/tough-stuff.es.png" alt="Actividades desafiantes" /></td><td><bjc-icon name="tough-stuff">Actividades desafiantes</bjc-icon></td></tr>
+                    <tr><td><img class="inline" src="/bjc-r/img/icons/work-by-yourself.es.png" alt="Hazlo tú mismo" /></td><td><bjc-icon name="work-by-yourself">Hazlo tú mismo</bjc-icon></td></tr>
+                    <tr><td><img class="inline" src="/bjc-r/img/icons/work-with-a-partner.es.png" alt="Trabaja con un compañero" /></td><td><bjc-icon name="work-with-a-partner">Trabaja con un compañero</bjc-icon></td></tr>
+                    <tr><td><img class="inline" src="/bjc-r/img/icons/write-in-journal.es.png" alt="Escríbelo en tu cuaderno" /></td><td><bjc-icon name="write-in-journal">Escríbelo en tu cuaderno</bjc-icon></td></tr>
+                    <tr><td><img class="inline" src="/bjc-r/img/icons/write-out-thoughts.es.png" alt="Escribe tus ideas" /></td><td><bjc-icon name="write-out-thoughts">Escribe tus ideas</bjc-icon></td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <h3 id="boxes">Inside the Curriculum's Boxes</h3>
+        <p>Icons are used inside every kind of box, so they have to show up on each background. The images are on the left and the new icons on the right.</p>
+        <div class="icon-sides">
+            <div>
+                <div class="forYouToDo">
+                    <div><img class="inline" src="/bjc-r/img/icons/talk-with-your-partner.png" alt="Talk with Your Partner" /> Discuss it. <img class="inline" src="/bjc-r/img/icons/save-mini.png" alt="Save your work." /> <img class="inline" src="/bjc-r/img/icons/tough-stuff-mini.png" alt="Tough Stuff" /></div>
+                </div>
+                <div class="ifTime show">
+                    <div><img class="inline" src="/bjc-r/img/icons/talk-with-your-partner.png" alt="Talk with Your Partner" /> Discuss it. <img class="inline" src="/bjc-r/img/icons/save-mini.png" alt="Save your work." /> <img class="inline" src="/bjc-r/img/icons/tough-stuff-mini.png" alt="Tough Stuff" /></div>
+                </div>
+                <div class="takeItFurther show">
+                    <div><img class="inline" src="/bjc-r/img/icons/talk-with-your-partner.png" alt="Talk with Your Partner" /> Discuss it. <img class="inline" src="/bjc-r/img/icons/save-mini.png" alt="Save your work." /> <img class="inline" src="/bjc-r/img/icons/tough-stuff-mini.png" alt="Tough Stuff" /></div>
+                </div>
+                <div class="endnote">
+                    <div><img class="inline" src="/bjc-r/img/icons/talk-with-your-partner.png" alt="Talk with Your Partner" /> Discuss it. <img class="inline" src="/bjc-r/img/icons/save-mini.png" alt="Save your work." /> <img class="inline" src="/bjc-r/img/icons/tough-stuff-mini.png" alt="Tough Stuff" /></div>
+                </div>
+                <div class="vocabFullWidth">
+                    <div><img class="inline" src="/bjc-r/img/icons/talk-with-your-partner.png" alt="Talk with Your Partner" /> Discuss it. <img class="inline" src="/bjc-r/img/icons/save-mini.png" alt="Save your work." /> <img class="inline" src="/bjc-r/img/icons/tough-stuff-mini.png" alt="Tough Stuff" /></div>
+                </div>
+                <div class="takeNote">
+                    <div><img class="inline" src="/bjc-r/img/icons/talk-with-your-partner.png" alt="Talk with Your Partner" /> Discuss it. <img class="inline" src="/bjc-r/img/icons/save-mini.png" alt="Save your work." /> <img class="inline" src="/bjc-r/img/icons/tough-stuff-mini.png" alt="Tough Stuff" /></div>
+                </div>
+            </div>
+            <div>
+                <div class="forYouToDo">
+                    <div><bjc-icon name="talk-with-your-partner"></bjc-icon> Discuss it. <bjc-icon name="save" mini></bjc-icon> <bjc-icon name="tough-stuff" mini></bjc-icon></div>
+                </div>
+                <div class="ifTime show">
+                    <div><bjc-icon name="talk-with-your-partner"></bjc-icon> Discuss it. <bjc-icon name="save" mini></bjc-icon> <bjc-icon name="tough-stuff" mini></bjc-icon></div>
+                </div>
+                <div class="takeItFurther show">
+                    <div><bjc-icon name="talk-with-your-partner"></bjc-icon> Discuss it. <bjc-icon name="save" mini></bjc-icon> <bjc-icon name="tough-stuff" mini></bjc-icon></div>
+                </div>
+                <div class="endnote">
+                    <div><bjc-icon name="talk-with-your-partner"></bjc-icon> Discuss it. <bjc-icon name="save" mini></bjc-icon> <bjc-icon name="tough-stuff" mini></bjc-icon></div>
+                </div>
+                <div class="vocabFullWidth">
+                    <div><bjc-icon name="talk-with-your-partner"></bjc-icon> Discuss it. <bjc-icon name="save" mini></bjc-icon> <bjc-icon name="tough-stuff" mini></bjc-icon></div>
+                </div>
+                <div class="takeNote">
+                    <div><bjc-icon name="talk-with-your-partner"></bjc-icon> Discuss it. <bjc-icon name="save" mini></bjc-icon> <bjc-icon name="tough-stuff" mini></bjc-icon></div>
+                </div>
+            </div>
+        </div>
+
+        <h3 id="colors">Colors</h3>
+        <p>The picture sits directly on the peach, with nothing behind it and no shadow. The colors are variables at the top of the Icons section of <code>/css/bjc.css</code>.</p>
+        <ul>
+            <li><div class="color-swatch" data-color="#ffe6c7"></div> <strong>Peach</strong> <code>#ffe6c7</code>: the pill, and the circle of a <code>mini</code> icon. A tint of the Take Note orange.</li>
+            <li><div class="color-swatch" data-color="#f0b672"></div> <strong>Peach edge</strong> <code>#f0b672</code>: the one-pixel outline.</li>
+            <li><div class="color-swatch" data-color="#2b1a05"></div> <strong>Text</strong> <code>#2b1a05</code>: the words. 13.9:1 on peach.</li>
+            <li><div class="color-swatch" data-color="#0c3559"></div> <strong>Navy</strong> <code>#0c3559</code>: the navbar color: the outline of an icon that is a link, and the lines of every picture.</li>
+            <li><div class="color-swatch" data-color="#3056aa"></div> <strong>Link</strong> <code>#3056aa</code>: the words to click. 5.7:1 on peach.</li>
+            <li><div class="color-swatch" data-color="#d3202a"></div> <strong>Red</strong> <code>#d3202a</code>: the <code>outline="red"</code> outline.</li>
+            <li><div class="color-swatch" data-color="#388f1f"></div> <strong>Green</strong> <code>#388f1f</code> and <div class="color-swatch" data-color="#8f56e3"></div> <strong>purple</strong> <code>#8f56e3</code>: the two partners in the pictures of people.</li>
+        </ul>
+
+        <h3 id="pages">Pages Using the New Icons</h3>
+        <p>These pages have new icons and old images side by side, because only the first two uses of each image were changed:</p>
+        <ul>
+            <li><a href="/bjc-r/cur/programming/1-introduction/2-gossip-and-greet/2-gossip.html?topic=nyc_bjc%2F1-intro-loops.topic&amp;course=bjc4nyc.html">Unit 1 Lab 2 Page 2: Making Programs Talk</a> (and <a href="/bjc-r/cur/programming/1-introduction/2-gossip-and-greet/2-gossip.es.html?topic=nyc_bjc%2F1-intro-loops.es.topic&amp;course=bjc4nyc.es.html">in Spanish</a>)</li>
+            <li><a href="/bjc-r/cur/programming/1-introduction/3-drawing/1-exploring-motion.html?topic=nyc_bjc%2F1-intro-loops.topic&amp;course=bjc4nyc.html">Unit 1 Lab 3 Page 1: Exploring Motion</a></li>
+            <li><a href="/bjc-r/cur/programming/1-introduction/3-drawing/6-the-for-block.html?topic=nyc_bjc%2F1-intro-loops.topic&amp;course=bjc4nyc.html">Unit 1 Lab 3 Page 6: Looping with a Counter</a></li>
+            <li><a href="/bjc-r/cur/programming/1-introduction/5-follow-the-leader/1-following-sprites.html?topic=nyc_bjc%2F1-intro-loops.topic&amp;course=bjc4nyc.html">Unit 1 Lab 5 Page 1: Sprite Following the Mouse</a></li>
+            <li><a href="/bjc-r/sparks/student-pages/U3/L1/01-get-ready.html?topic=sparks%2F3-hardware.topic&amp;course=sparks.html">Sparks Unit 3 Lab 1 Page 1: Get Ready</a></li>
+        </ul>
+    </body>
+</html>

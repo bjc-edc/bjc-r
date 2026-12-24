@@ -936,7 +936,175 @@ html[lang="es"] .time:before {
   content: "Si tienes poco tiempo, puedes avanzar...";
 }
 
-/* Orange blobs with text overlays. */
+/** ICONS **********************************************************************
+ * The prompts that recur all through the curriculum: Talk with Your Partner,
+ * Save your work, Pair Programming Swap, ...
+ *
+ *   <bjc-icon name="talk-with-your-partner"></bjc-icon>        picture + its usual words
+ *   <bjc-icon name="talk-with-your-partner" mini></bjc-icon>   picture only
+ *   <bjc-icon name="save" project="U1L3-Squiral"></bjc-icon>   Save this as "U1L3-Squiral"
+ *   <bjc-icon name="save">Any other words.</bjc-icon>
+ *
+ * The words are ordinary text, so they wrap, zoom and are read by screen
+ * readers like any other text. The picture is an SVG in /img/icons/, chosen
+ * by the name attribute. These replace the /img/icons/*.png images, which had
+ * the words baked in (one image per phrase, per language).
+ *
+ * Everything drawn is drawn here. /llab/script/icon.js only fills in the words
+ * of an empty icon and the tooltip of a mini one.
+ *
+ * imageRight, imageLeft and indent position an icon just as they do an image.
+ * To make an icon a link, put it inside the <a>; it then gets the navy outline.
+ * /docs/icon_style_guide.html shows every icon next to the image it replaces.
+ */
+:root {
+  --icon-peach: #ffe6c7;        /* the pill: a tint of the Take Note orange */
+  --icon-peach-edge: #f0b672;   /* its one-pixel outline */
+  --icon-text: #2b1a05;         /* 13.9:1 on peach */
+  --icon-link: #3056aa;         /* the site link color; 5.7:1 on peach */
+  --icon-navy: #0c3559;         /* the navbar color: the outline of an icon that is a link */
+  --icon-red: #d3202a;          /* outline="red"; 4.3:1 on peach, 5.2:1 on white */
+}
+
+bjc-icon {
+  display: inline-block;
+  position: relative;
+  box-sizing: border-box;
+  max-width: 100%;
+  margin: 0.2em 0.35em 0.2em 0;
+  /* One line of words (1.25em) plus this padding and the border is 2.75em
+   * tall. The left padding is where the picture goes. */
+  padding: calc(0.75em - 1px) 1.15em calc(0.75em - 1px) 3.1em;
+  border: 1px solid var(--icon-peach-edge);
+  /* Half of that height: a pill on one line, a rounded box once the text wraps. */
+  border-radius: 1.375em;
+  background-color: var(--icon-peach);
+  color: var(--icon-text);
+  /* Icons sit inside links (bold), dialogues (negative indent) and tables. */
+  font-style: normal;
+  font-weight: normal;
+  line-height: 1.25;
+  text-align: left;
+  text-indent: 0;
+  vertical-align: middle;
+  /* The picture and the peach are backgrounds, which browsers leave out of
+   * printouts unless asked to keep them. */
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+/* The picture, straight on the peach with nothing behind it. */
+bjc-icon::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 0.75em;
+  width: 1.875em;
+  height: 1.875em;
+  margin-top: -0.9375em;
+  background: var(--icon-image) center / contain no-repeat;
+}
+
+/* A project name (icon.js puts it in a span) moves to the next line whole,
+ * rather than breaking at one of its hyphens. */
+bjc-icon > span {
+  display: inline-block;
+}
+
+/* Picture only. The words stay in the page for screen readers and for copy
+ * and paste; they are pushed out of the box rather than removed. */
+bjc-icon[mini] {
+  flex: none;
+  width: 2.5em;
+  height: 2.5em;
+  padding: 0;
+  border-radius: 50%;
+  background: var(--icon-peach) var(--icon-image) center / 1.875em no-repeat;
+  overflow: hidden;
+  white-space: nowrap;
+  text-indent: 3em;
+}
+
+bjc-icon[mini]::before {
+  content: none;
+}
+
+/* bjc-icon sets its own margin, which would otherwise undo these. */
+bjc-icon.imageRight { margin: 0 20px 15px 15px; }
+bjc-icon.imageLeft { margin: 0 15px 15px 20px; }
+bjc-icon.indent { margin-left: 10%; }
+
+/* A heavy outline, for an icon that must not be missed. An icon that is a link
+ * (<a href="..." class="run"><bjc-icon name="load"></bjc-icon></a>) gets the
+ * navy one without asking; outline="red" or outline="navy" puts one on any
+ * icon. The second and third pixels are drawn inside the border so the icon
+ * stays the same size. */
+a > bjc-icon,
+bjc-icon[outline="navy"] {
+  --icon-outline: var(--icon-navy);
+}
+
+bjc-icon[outline="red"] {
+  --icon-outline: var(--icon-red);
+}
+
+a > bjc-icon,
+bjc-icon[outline] {
+  border-color: var(--icon-outline);
+  box-shadow: inset 0 0 0 2px var(--icon-outline);
+}
+
+/* In a link, only the words to click (the <u> in "Click here to load...")
+ * look like a link; the rest stay as plain as on any other icon. */
+a > bjc-icon u {
+  color: var(--icon-link);
+  font-weight: bold;
+}
+
+a:hover > bjc-icon,
+a:focus-visible > bjc-icon {
+  background-color: #fff;
+}
+
+/* Windows High Contrast repaints backgrounds, which would leave the dark
+ * pictures on a dark page. Put a white patch behind the picture, and keep a
+ * mini icon as drawn. */
+@media (forced-colors: active) {
+  bjc-icon::before {
+    border-radius: 0.25em;
+    background-color: #fff;
+  }
+
+  bjc-icon::before,
+  bjc-icon[mini] {
+    forced-color-adjust: none;
+  }
+}
+
+bjc-icon[name="gather-materials"] { --icon-image: url(/bjc-r/img/icons/gather-materials.svg); }
+bjc-icon[name="headphones"] { --icon-image: url(/bjc-r/img/icons/headphones.svg); }
+bjc-icon[name="import-tools"] { --icon-image: url(/bjc-r/img/icons/import-tools.svg); }
+/* Loading a starter project and starting a new one are the same action for a
+ * student, so for now they share a picture. */
+bjc-icon[name="load"],
+bjc-icon[name="new-project"] { --icon-image: url(/bjc-r/img/icons/new-project.svg); }
+bjc-icon[name="pair-programming-swap"] { --icon-image: url(/bjc-r/img/icons/pair-programming-swap.svg); }
+bjc-icon[name="predict"] { --icon-image: url(/bjc-r/img/icons/predict.svg); }
+bjc-icon[name="read-more"] { --icon-image: url(/bjc-r/img/icons/read-more.svg); }
+bjc-icon[name="save"] { --icon-image: url(/bjc-r/img/icons/save.svg); }
+bjc-icon[name="share-your-work"] { --icon-image: url(/bjc-r/img/icons/share-your-work.svg); }
+bjc-icon[name="take-turns-speaking"] { --icon-image: url(/bjc-r/img/icons/take-turns-speaking.svg); }
+bjc-icon[name="talk-with-another-pair"] { --icon-image: url(/bjc-r/img/icons/talk-with-another-pair.svg); }
+bjc-icon[name="talk-with-your-partner"] { --icon-image: url(/bjc-r/img/icons/talk-with-your-partner.svg); }
+bjc-icon[name="teachers-choice"] { --icon-image: url(/bjc-r/img/icons/teachers-choice.svg); }
+bjc-icon[name="tough-stuff"] { --icon-image: url(/bjc-r/img/icons/tough-stuff.svg); }
+bjc-icon[name="work-by-yourself"] { --icon-image: url(/bjc-r/img/icons/work-by-yourself.svg); }
+bjc-icon[name="work-with-a-partner"] { --icon-image: url(/bjc-r/img/icons/work-with-a-partner.svg); }
+bjc-icon[name="write-in-journal"] { --icon-image: url(/bjc-r/img/icons/write-in-journal.svg); }
+bjc-icon[name="write-out-thoughts"] { --icon-image: url(/bjc-r/img/icons/write-out-thoughts.svg); }
+
+/* The older form of the two icons that name a project: the name is positioned
+ * over a PNG. Pages not yet moved to <bjc-icon> still use these. */
 .saveAs {
   color: #333;
 }
