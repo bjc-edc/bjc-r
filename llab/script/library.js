@@ -100,6 +100,91 @@ llab.TRANSLATIONS = {
     'secondaryNavLabel': {
       en: 'secondary',
       es: 'secundaria',
+    },
+    // The words of an empty <bjc-icon name="...">; see script/icon.js. A name
+    // with no `es` here had no Spanish image either, and shows the English.
+    // <u> marks the words to click; a project name in a <span> is not split
+    // across lines.
+    'icon.gather-materials': {
+      en: 'Gather materials.',
+    },
+    'icon.headphones': {
+      en: 'Set Up Your Headphones or Speakers',
+      es: 'Conecta tus auriculares o altavoces',
+    },
+    'icon.import-tools': {
+      en: 'Import Tools',
+      es: 'Importa las herramientas',
+    },
+    'icon.load': {
+      en: '<u>Click here</u> to load a starter project. Then save it.',
+      es: '<u>Haz clic</u> para cargar un proyecto nuevo. Entonces guárdalo.',
+    },
+    'icon.new-project': {
+      en: 'Start a new project.',
+      es: 'Empieza un proyecto nuevo.',
+    },
+    'icon.new-project.project': {
+      en: 'Start a new project. Save it as <span>"%{project}"</span>',
+      es: 'Empieza un proyecto nuevo. Guárdalo como <span>"%{project}"</span>',
+    },
+    'icon.pair-programming-swap': {
+      en: 'Pair Programming Swap',
+      es: 'Intercambio de pareja de programación',
+    },
+    'icon.predict': {
+      en: 'Predict what will happen.',
+      es: 'Predigan qué pasará',
+    },
+    'icon.read-more': {
+      en: 'Read More',
+      es: 'Leer más',
+    },
+    'icon.save': {
+      en: 'Save your work.',
+      es: 'Guarda tu trabajo',
+    },
+    'icon.save.project': {
+      en: 'Save this as <span>"%{project}"</span>',
+      es: 'Guárdalo como <span>"%{project}"</span>',
+    },
+    'icon.share-your-work': {
+      en: 'Share Your Work',
+      es: 'Comparten su trabajo',
+    },
+    'icon.take-turns-speaking': {
+      en: 'Take Turns Speaking',
+    },
+    'icon.talk-with-another-pair': {
+      en: 'Talk with Another Pair',
+      es: 'Hablen con otra pareja',
+    },
+    'icon.talk-with-your-partner': {
+      en: 'Talk with Your Partner',
+      es: 'Habla con tu compañero',
+    },
+    'icon.teachers-choice': {
+      en: "Teacher's Choice",
+    },
+    'icon.tough-stuff': {
+      en: 'Tough Stuff',
+      es: 'Actividades desafiantes',
+    },
+    'icon.work-by-yourself': {
+      en: 'Work by Yourself',
+      es: 'Hazlo tú mismo',
+    },
+    'icon.work-with-a-partner': {
+      en: 'Work with a Partner',
+      es: 'Trabaja con un compañero',
+    },
+    'icon.write-in-journal': {
+      en: 'Write in Your Journal.',
+      es: 'Escríbelo en tu cuaderno',
+    },
+    'icon.write-out-thoughts': {
+      en: 'Write out your thoughts.',
+      es: 'Escribe tus ideas',
     }
 };
 
