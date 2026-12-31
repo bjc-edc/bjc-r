@@ -970,7 +970,7 @@ img.indent, div.indent {
   text-align: center;
   font-size: .8em;
   font-style: italic;
-  color: #808080;
+  color: #757575; /* was #808080 (3.9:1 on white) */
 }
 
 /***************************************/
@@ -1002,10 +1002,11 @@ img.indent, div.indent {
   --selfcheck-incorrect-tint: rgba(220, 53, 69, 0.08);
   --selfcheck-partial: rgb(180, 83, 9);
   --selfcheck-feedback-border: #999;
-  /* The default <var> orange (#f1661d) only reaches ~2.8:1 on the tinted
-   * feedback backgrounds (and ~3.1:1 on white). This darker orange clears
-   * WCAG AA (>=4.5:1) on white and on both the green and red feedback tints. */
-  --selfcheck-var-color: #a83a00;
+  /* The default <var> orange (--var-color, 4.5:1 on white) drops to ~4.0:1
+   * on the tinted feedback backgrounds. This darker orange (the same value
+   * as bjc.css's --var-color-on-tint) clears WCAG AA (>=4.5:1) on white and
+   * on both the green (6.3:1) and red (6.3:1) feedback tints. */
+  --selfcheck-var-color: #a33100;
 
   /* Darken Bootstrap 5's default --bs-primary (#0d6efd) by ~15%. #0a58ca is
    * BS5's own "shade" of primary (used for :hover on .btn-primary), so it
