@@ -471,11 +471,12 @@ MC.prototype.enableCheckAnswerButton = function() {
 
 /**
  * Prevents further changes to the answer choices once an answer is checked.
- * render() rebuilds the inputs from scratch, so they never need re-enabling.
+ * render() rebuilds those inputs from scratch, so they never need re-enabling.
+ * Controls inside the prompt are left alone: the prompt is not rebuilt.
  */
 MC.prototype.disableRadioButtons = function() {
     var i;
-    var radiobuttons = this.multipleChoice.find('input[type="radio"], input[type="checkbox"]');
+    var radiobuttons = this.multipleChoice.find('.answer-choices-form input');
     for (i = 0; i < radiobuttons.length; i++) {
         radiobuttons[i].setAttribute('disabled', 'true');
     }
