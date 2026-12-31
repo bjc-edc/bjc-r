@@ -30,7 +30,6 @@
     var RECEIVER = 'receiver';
     var RELAY = 'relay';
     var SVG_NS = 'http://www.w3.org/2000/svg';
-    var XLINK_NS = 'http://www.w3.org/1999/xlink';
 
     var t = llab.translate;
 
@@ -100,63 +99,17 @@
     }
 
     /* Two copies of the same diagram can appear on one page (both questions on
-     * the network-redundancy pages use it), so every id in the inlined SVG has
-     * to be made unique before it joins the document. Only the reference forms
-     * the SVGs actually use are rewritten -- including id selectors inside the
-     * SVG's own <style>, which a broader attribute sweep would silently miss. */
-    var URL_REF_ATTRS = ['filter', 'fill', 'stroke', 'clip-path', 'mask', 'marker-end',
-                         'marker-start', 'marker-mid'];
-    var ID_LIST_ATTRS = ['aria-labelledby', 'aria-describedby'];
-    var HREF_ATTRS = ['href', 'xlink:href'];
-
+     * the network-redundancy pages use it), so the ids in the inlined SVG have
+     * to be made unique before it joins the document. The drawing refers to its
+     * own ids in two places: aria-labelledby on the root, and filter. */
     function scopeIds(svg, prefix) {
-        var renamed = {};
         svg.querySelectorAll('[id]').forEach(function (el) {
-            renamed[el.id] = prefix + '-' + el.id;
-            el.id = renamed[el.id];
+            el.id = prefix + '-' + el.id;
         });
-        var oldIds = Object.keys(renamed);
-        if (!oldIds.length) { return; }
-
-        [svg].concat(Array.prototype.slice.call(svg.querySelectorAll('*')))
-            .forEach(function (el) {
-                URL_REF_ATTRS.forEach(function (attrName) {
-                    var value = el.getAttribute(attrName);
-                    if (!value || value.indexOf('url(#') === -1) { return; }
-                    oldIds.forEach(function (old) {
-                        value = value.split('url(#' + old + ')')
-                            .join('url(#' + renamed[old] + ')');
-                    });
-                    el.setAttribute(attrName, value);
-                });
-                ID_LIST_ATTRS.forEach(function (attrName) {
-                    var value = el.getAttribute(attrName);
-                    if (!value) { return; }
-                    el.setAttribute(attrName, value.trim().split(/\s+/).map(function (token) {
-                        return renamed[token] || token;
-                    }).join(' '));
-                });
-                HREF_ATTRS.forEach(function (attrName) {
-                    var value = el.getAttribute(attrName);
-                    if (!value || value.charAt(0) !== '#') { return; }
-                    var target = renamed[value.slice(1)];
-                    if (!target) { return; }
-                    // setAttribute would mint a null-namespace attribute
-                    // literally called "xlink:href", which SVG ignores.
-                    if (attrName === 'xlink:href') {
-                        el.setAttributeNS(XLINK_NS, attrName, '#' + target);
-                    } else {
-                        el.setAttribute(attrName, '#' + target);
-                    }
-                });
-            });
-
-        svg.querySelectorAll('style').forEach(function (style) {
-            var css = style.textContent;
-            oldIds.forEach(function (old) {
-                css = css.split('#' + old).join('#' + renamed[old]);
-            });
-            style.textContent = css;
+        svg.setAttribute('aria-labelledby', prefix + '-' + svg.getAttribute('aria-labelledby'));
+        svg.querySelectorAll('[filter]').forEach(function (el) {
+            el.setAttribute('filter',
+                el.getAttribute('filter').replace('url(#', 'url(#' + prefix + '-'));
         });
     }
 
