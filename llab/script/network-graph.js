@@ -100,13 +100,12 @@
 
     /* Two copies of the same diagram can appear on one page (both questions on
      * the network-redundancy pages use it), so the ids in the inlined SVG have
-     * to be made unique before it joins the document. The drawing refers to its
-     * own ids in two places: aria-labelledby on the root, and filter. */
+     * to be made unique before it joins the document, along with the filter
+     * attributes that refer to them. */
     function scopeIds(svg, prefix) {
         svg.querySelectorAll('[id]').forEach(function (el) {
             el.id = prefix + '-' + el.id;
         });
-        svg.setAttribute('aria-labelledby', prefix + '-' + svg.getAttribute('aria-labelledby'));
         svg.querySelectorAll('[filter]').forEach(function (el) {
             el.setAttribute('filter',
                 el.getAttribute('filter').replace('url(#', 'url(#' + prefix + '-'));
@@ -325,13 +324,17 @@
         llab.networkGraphInstances += 1;
         var prefix = 'netgraph-' + llab.networkGraphInstances;
         svg = document.importNode(svg, true);
-        scopeIds(svg, prefix);
         svg.removeAttribute('width');
         svg.removeAttribute('height');
-        // The <desc> restates the whole adjacency list, which the <details>
-        // panel below now covers -- and unlike <desc> that one stays in step
-        // with which nodes are switched off.
+        // Name the picture with its title alone. The <desc> lists every
+        // connection, which the <details> panel below now does -- and unlike
+        // <desc> that one stays in step with which nodes are switched off.
+        // Left in place, either element is also read out as a description.
+        svg.setAttribute('aria-label', svg.querySelector('title').textContent);
+        svg.removeAttribute('aria-labelledby');
         svg.removeAttribute('aria-describedby');
+        svg.querySelectorAll('title, desc').forEach(function (el) { el.remove(); });
+        scopeIds(svg, prefix);
 
         var graph = readGraph(svg);
         if (!graph.sender || !graph.receiver || !graph.relays.length) {
