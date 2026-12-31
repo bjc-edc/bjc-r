@@ -281,7 +281,7 @@
 <fieldset class="network-explorer-controls">
     <legend>${t('netGraphLegend')}</legend>
     <div class="network-explorer-toggles">${toggles}</div>
-    <button type="button" class="network-explorer-reset" disabled>${t('netGraphReset')}</button>
+    <button type="button" class="network-explorer-reset">${t('netGraphReset')}</button>
 </fieldset>
 <p class="network-explorer-status" role="status"></p>
 <details class="network-explorer-text">
@@ -333,8 +333,6 @@
             edge.el.classList.toggle('is-path',
                 !!pathSteps[[edge.from.name, edge.to.name].sort().join('\n')]);
         });
-
-        widget.reset.disabled = offNodes.length === 0;
 
         var names = offNodes.map(function (n) { return n.name; }).join(', ');
         var status;
@@ -391,7 +389,6 @@
         var $container = $(container).addClass('network-explorer').html(template(graph, prefix));
         var widget = {
             graph: graph,
-            reset: $container.find('.network-explorer-reset')[0],
             status: $container.find('.network-explorer-status'),
             descriptions: $container.find('.network-explorer-text li'),
         };
@@ -402,11 +399,12 @@
             .each(function (index) { graph.relays[index].checkbox = this; })
             .on('change', function () { render(widget); });
 
-        $(widget.reset).on('click', function () {
+        // The button stays enabled and keeps focus. Disabling it would drop
+        // focus, and moving focus elsewhere can cut off the announcement that
+        // the nodes are back on.
+        $container.find('.network-explorer-reset').on('click', function () {
             graph.relays.forEach(function (node) { node.checkbox.checked = false; });
             render(widget);
-            // Focus would otherwise be stranded on the now-disabled button.
-            graph.relays[0].checkbox.focus();
         });
 
         // Mouse shortcut: clicking a node in the picture flips its checkbox.
