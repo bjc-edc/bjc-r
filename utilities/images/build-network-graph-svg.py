@@ -4,12 +4,16 @@
     python3 utilities/images/build-network-graph-svg.py
 
 The drawing replaces img/4-internet/redundant-2.jpg. Node positions and edges
-were recovered from that photo by locating the node blobs and then testing
-every pair of nodes for a connecting green line, so the graph here is
-topologically identical to the one the lab pages have always shown. It also
-reproduces the lab's answer key exactly: node 8 is the only degree-6 node, the
-only two-node cuts are {6, 8} and {8, 9}, and the only way for eight nodes to
-fail with the message still getting through leaves nodes 4 and 8 in the middle.
+were measured from that image, and all 66 pairs of nodes were checked against
+it: the 19 pairs in EDGES are joined there and no others are. Lines here run
+centre to centre; in the JPEG many of them meet a circle a few pixels off its
+centre.
+
+The lab's answers depend on the graph, so re-check them if EDGES changes:
+  - node 8 is the only node with six connections;
+  - no single failure separates Sender from Receiver, and the only pairs that do
+    are {2, 8}, {6, 8} and {8, 9}, so the minimum is 2;
+  - at most 8 relay nodes can fail, leaving either {4, 8} or {2, 8} working.
 
 Each node and connection also carries data-node / data-role / data-from /
 data-to attributes, so the topology is machine-readable straight from the
@@ -136,8 +140,8 @@ def build(lang):
     )
     out.append(f'  <title id="netgraph-title">{html.escape(lang["title"])}</title>')
     out.append(f'  <desc id="netgraph-desc">{html.escape(describe(lang))}</desc>')
-    # Class names are prefixed because this stylesheet becomes part of the
-    # page's stylesheet set once network-graph.js inlines the file.
+    # Class names are prefixed because this stylesheet would apply to the whole
+    # page if the SVG were ever placed inline in it.
     out.append('  <style>')
     out.append(f'    .ng-bg {{ fill: {BG}; }}')
     out.append(f'    .ng-edge {{ stroke: {EDGE}; stroke-width: 3; stroke-linecap: round; }}')
