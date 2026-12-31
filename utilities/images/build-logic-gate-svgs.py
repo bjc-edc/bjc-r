@@ -18,7 +18,7 @@ import os
 REPO = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 
 W, H = 116, 308
-R = 15            # input-circle radius
+R = 14.9          # input-circle radius; 15.5 including half the stroke, as in the PNGs
 FS_IN = 12        # input letter size
 FS_GATE = 13      # gate label size
 FS_OUT = 12       # output label size
@@ -145,6 +145,10 @@ def build(variant, lang_key):
     out.append('  </defs>')
     out.append(f'  <rect class="bg" width="{W}" height="{H}"/>')
 
+    # The coordinates below are PNG pixel indices, and pixel n is centred on
+    # n + 0.5. Without the shift the outermost circles hang over the edge of the
+    # canvas and are cut flat, and one-pixel strokes straddle two pixels.
+    out.append('  <g transform="translate(0.5 0.5)">')
     out.append('  <g class="shape">')
     for cx, cy in layout['circles']:
         out.append(f'    <circle cx="{cx}" cy="{cy}" r="{R}"/>')
@@ -167,6 +171,7 @@ def build(variant, lang_key):
         f'  <text x="57.5" y="{baseline(297, FS_OUT)}" font-size="{FS_OUT}">'
         f'{html.escape(lang["output"])}</text>'
     )
+    out.append('  </g>')
     out.append('</svg>')
     return '\n'.join(out) + '\n'
 
