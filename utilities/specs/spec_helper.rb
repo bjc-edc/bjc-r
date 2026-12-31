@@ -31,6 +31,7 @@ require 'axe-capybara'
 require 'capybara/dsl'
 require 'capybara/session'
 require 'capybara-screenshot'
+require_relative 'capybara_chrome_158_patch'
 
 # Used to set the path for a local webserver.
 # For simplicity, this is one level above bjc-r/ so the prefix is easily handled.
@@ -43,6 +44,18 @@ Capybara.register_driver :chrome_headless do |app|
   options.add_argument('--disable-dev-shm-usage')
   # MacBook Air ~13" screen size, with an absurd height to capture more content.
   options.add_argument('--window-size=1280,4000')
+
+  Capybara::Selenium::Driver.new(app, browser: :chrome, options:)
+end
+
+# The same browser in a window a student might actually have. Anything that
+# measures scrolling needs this: in the 4000px-tall window above, most
+# curriculum pages fit on screen whole and never scroll at all.
+# Select it per example group with `driver: :chrome_headless_short`.
+Capybara.register_driver :chrome_headless_short do |app|
+  options = Selenium::WebDriver::Chrome::Options.new
+  %w[--headless --no-sandbox --disable-dev-shm-usage --window-size=1280,800]
+    .each { |argument| options.add_argument(argument) }
 
   Capybara::Selenium::Driver.new(app, browser: :chrome, options:)
 end

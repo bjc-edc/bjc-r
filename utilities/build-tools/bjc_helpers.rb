@@ -89,6 +89,15 @@ module BJCHelpers
     @currUnit.scan(/\d+/).join('.')
   end
 
+  # The ID of the NUMBERth content box of TYPE on a page, counting from 1,
+  # e.g. "vocab-3". Curriculum pages have no build step, so nothing writes
+  # these IDs into the HTML: llab.addContentAnchors and multiplechoice.js
+  # assign them in the browser, numbering boxes exactly as the generators
+  # here do. llab.anchorID is the other half of this agreement.
+  def anchor_id(type, number)
+    "#{type}-#{number}"
+  end
+
   # "Lab 2: Interactive Pet" for the title above.
   def currLab
     return if @currUnit.nil?
@@ -158,9 +167,6 @@ module BJCHelpers
           <meta name="viewport" content="width=device-width, initial-scale=1.0">
           <title>#{title}</title>
           <script type="text/javascript" src="/bjc-r/llab/loader.js"></script>
-          <script type="text/javascript" src="/bjc-r/utilities/gifffer.min.js"></script>
-          <script type="text/javascript">window.onload = function() {Gifffer();}</script>
-          <link rel="stylesheet" type="text/css" href="/bjc-r/css/bjc-gifffer.css">
         </head>
         <body>
       HTML

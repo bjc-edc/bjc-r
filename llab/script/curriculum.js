@@ -23,6 +23,18 @@ const TOGGLE_HEADINGS = [
   'takeItTeased',
 ];
 
+// Content boxes that a URL can name with a #fragment, and that the generated
+// summary pages link back to. Each selector must collect exactly what its
+// counterpart in utilities/build-tools/ collects -- vocab.rb's VOCAB_CLASSES
+// and selfcheck.rb's examFullWidth -- because a generated link identifies a
+// box only by its position on the page.
+// Self-check questions are missing here on purpose: quiz.js replaces their
+// source markup with a rendered question, so multiplechoice.js numbers them.
+const CONTENT_ANCHORS = [
+  { type: 'vocab', selector: 'div[class*="vocab"]' },
+  { type: 'exam', selector: 'div[class*="examFullWidth"]' },
+];
+
 // THE switch for dynamic (SPA-style) page loads. This is the only global
 // which controls the feature. When false, navigation links behave like
 // normal links and browser history is never touched.
@@ -79,6 +91,67 @@ window.addEventListener("pageshow", (event) => {
   llab.setupTranslationsMenu();
 });
 
+///////////////////// CONTENT ANCHORS
+
+// The ID of the NUMBERth box of TYPE on a page, counting from 1.
+// The build tools spell the same IDs out in BJCHelpers#anchor_id; the two
+// must agree, since that is all a generated link has to go on.
+llab.anchorID = (type, number) => `${type}-${number}`;
+
+// Give ELEMENT the ID that in-page links use to reach it. The tabindex lets
+// llab.scrollToAnchor move keyboard focus onto what is otherwise a plain
+// <div>; -1 keeps it out of the tab order. See .anchor-target in default.css.
+llab.markAnchorTarget = (element, id) => {
+  element.id = id;
+  element.classList.add('anchor-target');
+  if (!element.hasAttribute('tabindex')) {
+    element.setAttribute('tabindex', '-1');
+  }
+};
+
+// Number every vocab and exam box on the page, in document order, restarting
+// at 1 for each type. Curriculum pages are hand-written HTML with no build
+// step, so these IDs are applied in the browser rather than saved into the
+// files -- on generated summary pages just the same, since their boxes are
+// copies of the curriculum's.
+llab.addContentAnchors = () => {
+  CONTENT_ANCHORS.forEach(({ type, selector }) => {
+    document.querySelectorAll(selector).forEach((box, index) => {
+      llab.markAnchorTarget(box, llab.anchorID(type, index + 1));
+    });
+  });
+};
+
+// Scroll to the box named by the URL's #fragment. Returns whether one was
+// found. The browser cannot do this itself: it resolves the fragment while
+// the document is parsed, long before llab.addContentAnchors has assigned
+// the IDs and before quiz.js has built the self-check questions.
+llab.scrollToAnchor = () => {
+  let fragment = location.hash.slice(1);
+  if (!fragment) { return false; }
+
+  // Non-ASCII IDs (the Spanish vocab index) arrive percent-encoded.
+  let target = document.getElementById(fragment) ||
+    document.getElementById(decodeURIComponent(fragment));
+  if (!target) { return false; }
+
+  // scrollIntoView honors the scroll-margin-top that keeps the box clear of
+  // the fixed navbar; :target does not apply, as the ID postdates navigation.
+  target.scrollIntoView();
+  // Leave keyboard focus on the box the reader was sent to, so the next Tab
+  // continues from there instead of from the top of the page. This is a no-op
+  // for anything that isn't focusable.
+  target.focus({ preventScroll: true });
+  return true;
+};
+
+// Everything a fragment could name exists by "load": quiz.js builds the
+// questions on DOM ready, and llab.addContentAnchors runs before that.
+// Later fragment changes need no listener here -- by then the IDs are in the
+// document, so the browser scrolls to them itself, clear of the navbar
+// thanks to .anchor-target's scroll-margin.
+window.addEventListener('load', () => llab.scrollToAnchor());
+
 /////////////////////
 
 // Executed on *every* page load.
@@ -119,6 +192,10 @@ llab.secondarySetUp = function () {
   });
 
   llab.setupSnapImages();
+  llab.wrapPreformattedCode();
+  // Ahead of the early return below: pages reached without a ?topic= (a unit
+  // vocab page opened straight from the index) still need their anchors.
+  llab.addContentAnchors();
 
   // TODO: Figure a nicer place to put all of these...
   // TODO: Rewrite the function to not scan every element.
@@ -569,11 +646,13 @@ llab.setButtonURLs = function() {
   // and role="link" + aria-disabled keeps it announced by name as unavailable
   // (aria-label alone on an href-less <a> is an axe aria-prohibited-attr
   // violation; the `disabled` attribute is invalid on anchors).
-  if (llab.thisPageNum() === 0) {
+  // A page outside the topic's list has no previous or next: disable both.
+  let pageNum = llab.thisPageNum(), inTopic = Number.isInteger(pageNum);
+  if (!inTopic || pageNum === 0) {
     back.addClass('disabled').removeAttr('href').removeAttr('disabled')
       .attr({ 'role': 'link', 'aria-disabled': 'true', 'aria-label': llab.t('backText') });
   } else {
-    let prevURL = llab.url_list[llab.thisPageNum() - 1];
+    let prevURL = llab.url_list[pageNum - 1];
     back.removeClass('disabled').removeAttr('disabled')
       .removeAttr('role').removeAttr('aria-disabled')
       .attr('aria-label', llab.t('backText'))
@@ -583,11 +662,11 @@ llab.setButtonURLs = function() {
   }
 
   // Disable the forward button
-  if (llab.thisPageNum() === llab.url_list.length - 1) {
+  if (!inTopic || pageNum === llab.url_list.length - 1) {
     forward.addClass('disabled').removeAttr('href').removeAttr('disabled')
       .attr({ 'role': 'link', 'aria-disabled': 'true', 'aria-label': llab.t('nextText') });
   } else {
-    let nextURL = llab.url_list[llab.thisPageNum() + 1];
+    let nextURL = llab.url_list[pageNum + 1];
     forward.removeClass('disabled').removeAttr('disabled')
       .removeAttr('role').removeAttr('aria-disabled')
       .attr('aria-label', llab.t('nextText'))
@@ -651,7 +730,11 @@ llab.rerenderPage = (body, title, path, docLang) => {
   if (typeof buildQuestions === 'function') { buildQuestions(); } // MCQs
   llab.conditionalSetup(llab.CONDITIONAL_LOADS);
   // TODO: Do we need to fire off any events? Bootstrap? dom loaded?
-  window.scrollTo({ top: 0, behavior: 'instant' });
+  // A new page starts at the top, unless the link named a box on it. There is
+  // no "load" event for a dynamic navigation, so scroll from here instead.
+  if (!llab.scrollToAnchor()) {
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  }
 
   if (llab.GACode) {
     gtag('config', llab.GACode, {
@@ -686,6 +769,13 @@ llab.rebuildPageFromHTML = (html, path, pushState) => {
   llab.rerenderPage(body, title, path, docLang);
 }
 
+// Is the Google Form for the Feedback button filled in? (See llab/loader.js.)
+llab.feedbackFormConfigured = () => {
+  let form = llab.FEEDBACK_FORM;
+  return !!(form && form.action && form.fields &&
+    Object.values(form.fields).every(id => /^entry\.\d+$/.test(id)));
+};
+
 llab.addFeedback = function(title, topic, course) {
   // Remove any previous widget; it is re-added on each dynamic page load.
   $('.page-feedback').remove();
@@ -698,45 +788,124 @@ llab.addFeedback = function(title, topic, course) {
     return;
   }
 
-  var surveyURL = 'https://getfeedback.com/r/LRm9oI3N?';
-  surveyURL += $.param({
-    'PAGE': title,
-    'TOPIC': topic,
-    'COURSE': course,
-    'URL': location.href
-  });
+  if (!llab.feedbackFormConfigured()) { return; }
 
-  var button = $(document.createElement('button')).attr({
+  let button = $(document.createElement('button')).attr({
     'class': 'btn btn-primary btn-sm feedback-button',
     'type': 'button',
-    'data-bs-toggle': "collapse",
-    'data-bs-target': "#fdbk"
-  }).text('Feedback'),
-  innerDiv = $(document.createElement('div')).attr({
-    'id': "fdbk",
-    'class': "collapse feedback-panel card border-primary"
-  }),
-  feedback = $(document.createElement('div')).attr(
-    {'class' : 'page-feedback'}
-  ).append(button, innerDiv);
+    'data-bs-toggle': 'collapse',
+    'data-bs-target': '#fdbk',
+    'aria-expanded': 'false',
+    'aria-controls': 'fdbk'
+  }).text('Feedback');
 
-  // Delay inserting a frame until the button is clicked.
-  // Reason 1: Performance
-  // Reason 2: GetFeedback tracks "opens" and each load is an open
-  button.click('click', function(_event) {
-    if ($('#feedback-frame').length === 0) {
-      var frame = $(document.createElement('iframe')).attr({
-        'frameborder': "0",
-        'id': 'feedback-frame',
-        'width': "300",
-        'height': "230",
-        'src': surveyURL,
-        'title': 'Page feedback survey'
-      });
-      $('#fdbk').append(frame);
+  let panel = $(document.createElement('div')).attr({
+    'id': 'fdbk',
+    'class': 'collapse feedback-panel card border-primary'
+  }).html(`
+    <form class="card-body feedback-form" novalidate>
+      <fieldset class="mb-2">
+        <legend class="form-label fs-6 fw-bold mb-1">What are you providing feedback about?</legend>
+        <div class="form-check">
+          <input class="form-check-input" type="radio" name="about" id="fdbk-guide" value="this Teacher Guide page" checked>
+          <label class="form-check-label" for="fdbk-guide">This Teacher Guide page</label>
+        </div>
+        <div class="form-check">
+          <input class="form-check-input" type="radio" name="about" id="fdbk-student" value="the student pages in this lab">
+          <label class="form-check-label" for="fdbk-student">The student pages in this lab</label>
+        </div>
+        <div class="form-check">
+          <input class="form-check-input" type="radio" name="about" id="fdbk-other" value="Other">
+          <label class="form-check-label" for="fdbk-other">Other</label>
+        </div>
+      </fieldset>
+      <div class="mb-2 feedback-student-pages" hidden>
+        <label class="form-label mb-1" for="fdbk-student-pages">Which student page(s)? <span class="text-body-secondary">(e.g., 1.3.7 Graphics and Art)</span></label>
+        <input type="text" class="form-control form-control-sm" id="fdbk-student-pages" name="studentPages">
+      </div>
+      <div class="mb-2">
+        <label class="form-label mb-1" for="fdbk-comment">What can we do to make this content better?</label>
+        <textarea class="form-control form-control-sm" id="fdbk-comment" name="comment" rows="3"></textarea>
+      </div>
+      <div class="mb-2">
+        <label class="form-label mb-1" for="fdbk-email">Email <span class="text-body-secondary">(optional, if you'd like a reply)</span></label>
+        <input type="email" class="form-control form-control-sm" id="fdbk-email" name="email" autocomplete="email">
+      </div>
+      <div class="d-flex align-items-center gap-2">
+        <button type="submit" class="btn btn-primary btn-sm">Send</button>
+        <span class="feedback-status small" role="status" aria-live="polite"></span>
+      </div>
+    </form>`);
+
+  let form = panel.find('form'),
+    status = panel.find('.feedback-status'),
+    submit = form.find('[type=submit]');
+
+  let studentPages = form.find('.feedback-student-pages');
+  let showStudentPages = () => studentPages.prop('hidden',
+    form.find('[name=about]:checked').val() !== 'the student pages in this lab');
+
+  // Clear a stale error or "Thanks!" once the reader edits again.
+  form.on('input change', () => status.text(''));
+  form.on('change', '[name=about]', showStudentPages);
+
+  form.on('submit', event => {
+    event.preventDefault();
+    let about = form.find('[name=about]:checked').val(),
+      // Only send the student page(s) if that box is showing.
+      pages = studentPages.prop('hidden') ? '' :
+        form.find('[name=studentPages]').val().trim(),
+      comment = form.find('[name=comment]').val().trim(),
+      email = form.find('[name=email]').val().trim();
+
+    if (!comment) {
+      status.attr('class', 'feedback-status small text-danger')
+        .text('Please write a comment first.');
+      form.find('[name=comment]').trigger('focus');
+      return;
     }
+    if (email && !form.find('[name=email]')[0].checkValidity()) {
+      status.attr('class', 'feedback-status small text-danger')
+        .text('That email address looks incomplete.');
+      return;
+    }
+
+    submit.prop('disabled', true);
+    status.attr('class', 'feedback-status small').text('Sending…');
+    llab.submitFeedback({
+      about, studentPages: pages, comment, email,
+      page: title,
+      url: location.href,
+      topic: topic || '',
+      course: course || ''
+    }).then(() => {
+      form[0].reset();
+      showStudentPages();
+      status.attr('class', 'feedback-status small text-success')
+        .text('Thanks! Your feedback was sent.');
+    }).catch(() => {
+      status.attr('class', 'feedback-status small text-danger')
+        .text('Sorry, that didn\'t send. Please try again.');
+    }).finally(() => submit.prop('disabled', false));
   });
-  $(document.body).append(feedback);
+
+  $(document.body).append(
+    $(document.createElement('div')).attr('class', 'page-feedback').append(button, panel)
+  );
+};
+
+// POST one response to the Google Form in llab.FEEDBACK_FORM.
+// Google sends no CORS headers, so this is a `no-cors` request: the response
+// is opaque, and the promise only rejects if the request never left the
+// browser (offline, blocked by an extension). A form misconfiguration (see
+// llab/loader.js) still "succeeds" here, so test any change to the form.
+llab.submitFeedback = (values) => {
+  let config = llab.FEEDBACK_FORM,
+    body = new URLSearchParams();
+  Object.entries(config.fields).forEach(([key, entryID]) => {
+    body.append(entryID, values[key] || '');
+  });
+  return fetch(config.action, { method: 'POST', mode: 'no-cors', body });
 };
 
 // TODO: Move to bootstrap classes (wait until BS5)
@@ -826,10 +995,15 @@ llab.setupNavbarSearch = function () {
   let $nav = $('.llab-nav');
   let isOpen = () => $nav.hasClass('navbar-search-open');
 
-  // Bootstrap 3 marks an open dropdown by adding .open to its wrapper.
+  // Bootstrap marks an open dropdown by adding .show to its toggle.
   // Whenever search opens we collapse any sibling menu so only one
   // overlay is showing at a time.
-  let closeOpenDropdowns = () => $nav.find('.dropdown.open').removeClass('open');
+  let closeOpenDropdowns = () => {
+    if (typeof bootstrap === 'undefined') { return; }
+    $nav.find('.dropdown-toggle.show').each((_i, el) => {
+      bootstrap.Dropdown.getOrCreateInstance(el).hide();
+    });
+  };
 
   let open = () => {
     closeOpenDropdowns();
@@ -888,10 +1062,8 @@ llab.setupNavbarSearch = function () {
     close();
   });
 
-  // Bootstrap 3 dropdowns call `return false` on the toggle click, so the
-  // event never reaches our outside-click handler. Hook the dropdown's own
-  // show event instead: whenever a sibling dropdown is about to open,
-  // collapse the search.
+  // Whenever a sibling dropdown is about to open, collapse the search so
+  // only one overlay is showing at a time.
   $nav.off('show.bs.dropdown.navbarSearch').on('show.bs.dropdown.navbarSearch', () => {
     if (isOpen()) close();
   });

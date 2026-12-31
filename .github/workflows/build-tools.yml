@@ -1,12 +1,16 @@
 name: Build tools
 
 on:
-  - push
-  - workflow_dispatch
-  # - pull_request
+  push:
+  workflow_dispatch:
+  # A push to a fork does not run workflows here, so a PR from a fork needs
+  # this event to get CI. Each job skips it for branches in this repository,
+  # which `push` already covers, so those PRs do not run everything twice.
+  pull_request:
 
 jobs:
   lint:
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository
     name: RuboCop
     runs-on: ubuntu-latest
     steps:
@@ -19,6 +23,7 @@ jobs:
         run: bundle exec rubocop --format github --format progress
 
   specs:
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository
     name: Build tool specs
     runs-on: ubuntu-latest
     steps:
@@ -34,6 +39,7 @@ jobs:
         run: bundle exec rspec utilities/specs/summary_pages_spec.rb
 
   rebuild:
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository
     name: Summaries are up to date
     runs-on: ubuntu-latest
     # Reports rather than blocks, matching the a11y job. Curriculum edits land

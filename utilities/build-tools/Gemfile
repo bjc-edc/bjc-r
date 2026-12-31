@@ -2,7 +2,11 @@
 
 source 'https://rubygems.org'
 
-ruby file: '.tool-versions'
+# `.tool-versions` here is a symlink to the one at the repo root. The root
+# Gemfile loads this file with `eval_gemfile` and declares the Ruby version
+# itself, so skip the declaration when the symlink is not there: Dependabot
+# checks out the root Gemfile without it, and failed to parse the Gemfile.
+ruby file: '.tool-versions' if File.exist?(File.join(__dir__, '.tool-versions'))
 
 gem 'fileutils', '~> 1.7'
 gem 'htmlbeautifier', '~> 1.4'

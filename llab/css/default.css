@@ -43,10 +43,23 @@ body {
   padding: 50px 1em 1em; /* padding top is reset by JS on load. */
 }
 
-:target {
+/* .anchor-target is every box llab.addContentAnchors numbered. Its ID is
+ * assigned after the page loads, so :target never matches it -- without the
+ * rule here the box would land behind the navbar. */
+:target,
+.anchor-target {
   /* Offset for in-page links because of fixed nav bar */
   /* Larger value than nav for extra roominess */
   scroll-margin-top: 140px !important;
+}
+
+/* An anchor target is focused when scrolled to, so the next Tab continues
+ * from there. It is a destination rather than a control, and a ring around a
+ * whole box reads as a selection, so draw none -- same reasoning as
+ * #main-content:focus below. :focus-visible would not help: focus arriving
+ * from a link counts as visible. */
+.anchor-target:focus {
+  outline: none;
 }
 
 code, pre, tt, kbd, samp, var {
@@ -107,7 +120,7 @@ th {
   font-size: 16px;
 }
 
-/* Override bootstrap 3. h1 is exclusively used for page titles. */
+/* h1 is exclusively used for page titles. */
 h1 {
   all: unset;
   display: block;
@@ -118,7 +131,7 @@ h1.title-small-screen {
   margin: 0.5rem 0;
 }
 
-/* Override Bootstrap 3, exclude h1 */
+/* All headings except h1, which is handled above. */
 h2, h3, h4, h5, h6,
 .h2, .h3, .h4, .h5, .h6 {
   margin-top: 3px;
@@ -166,7 +179,7 @@ code { /* Override bootstrap. */
   position: fixed;
   top: -100px;
   left: 1em;
-  z-index: 1050; /* above .navbar-fixed-top (1030) */
+  z-index: 1050; /* above the .fixed-top navbar (1030) */
   padding: 8px 16px;
   /* Inverted from the navbar (white on dark blue) so the link stands out
    * against it; the yellow border doubles as the focus indicator, since
@@ -225,11 +238,6 @@ code { /* Override bootstrap. */
   color: #000;
 }
 
-/* Necessary when on mobile. */
-.navbar-nav .show .dropdown-menu {
-  background-color: #FFF;
-}
-
 @media (min-width: 768px) {
   .llab-nav > .justify-content-start {
     /* Width of the right side buttons: lang menu + back/forward buttons */
@@ -253,7 +261,7 @@ code { /* Override bootstrap. */
     border: 2px solid #0C3559;
   }
 
-  ul.navbar-nav li.show ul {
+  ul.navbar-nav li ul.dropdown-menu.show {
     margin: 0.5em;
     width: 100%;
   }
@@ -407,9 +415,9 @@ ul.navbar-nav li {
    The ul container adds +5px top/bottom padding
    Total navbar height adds more padding to get to 60px
 */
-.navbar-nav > li > a, /* override bootstrap 3 */
+.navbar-nav > li > a,
 .btn-nav,
-.navbar-nav > li > a:visited, /* override bootstrap 3 */
+.navbar-nav > li > a:visited,
 .btn-nav:visited {
   /* Keep BS5's .btn.disabled color in sync with our white nav buttons,
    * so the bottom bar's faded arrows are white, not black. */
@@ -433,8 +441,10 @@ ul.navbar-nav li {
   border-radius: 0;
 }
 
-.navbar-nav .show > a,
-.navbar-nav .show > .btn-nav, /* <button> dropdown toggles */
+/* Bootstrap puts .show on an open dropdown's toggle. Keep the toggle
+ * highlighted while its menu is open; the three classes also outrank
+ * bootstrap's own .btn.show rule. */
+.navbar-nav .dropdown-toggle.show,
 .navbar-nav li > a:focus,
 .navbar-nav li > a:hover,
 a.btn-nav:visited:hover,
@@ -603,6 +613,26 @@ a.dropdown-item:not(.btn-primary):not(.btn-nav):visited {
   color: #3056AA;
 }
 
+/* For the same reason, drop the Bootstrap reboot underline: a topic page is
+ * almost entirely links, so underlining each one turns the page into a wall of
+ * rules rather than marking anything out. The list numbering, indentation and
+ * link color carry the affordance; the underline comes back on hover/focus.
+ * The "go to the course table of contents" link sits just above the topic
+ * divs rather than inside one, but it is part of the same page, so match it
+ * there too -- it keeps its underline on the vocab-index pages, which are
+ * prose and where it is the odd link out rather than the odd one in. */
+.topic a,
+.course_link:has(~ .topic) {
+  text-decoration: none;
+}
+
+.topic a:hover,
+.topic a:focus-visible,
+.course_link:has(~ .topic):hover,
+.course_link:has(~ .topic):focus-visible {
+  text-decoration: underline;
+}
+
 .course-link-list, .main-topic-link, .current-page-arrow {
   font-weight: bold;
   background-size: contain;
@@ -628,6 +658,16 @@ a.dropdown-item:not(.btn-primary):not(.btn-nav):visited {
 /* Syntax highlighting elements, override Bootstrap PRE stuff */
 pre > code {
   margin: 0;
+}
+
+/* Added by llab.wrapPreformattedCode(); must look like bare <pre> text. */
+pre > code.pseudocode {
+  padding: 0;
+  color: inherit;
+  font: inherit;
+  white-space: inherit;
+  word-break: inherit;
+  overflow-wrap: inherit;
 }
 
 pre {
@@ -663,24 +703,14 @@ pre > code.hljs {
   margin: .5em 1em;
 }
 
-/* These control the look of the embedded suvery.
-* ALL override the bootstrap .panel class
-* box-shadow: default panel shadow is too light
-* No border-radius because the embed is rectangular,
-* and border-radius doesn't work in an iframe
-* Margin 0 moves the whole thing closer to the bottom of the page
+/* The feedback form panel, opened by the button above it.
+* Margin 0 moves the whole thing closer to the bottom of the page.
 */
 #fdbk {
-  border-radius: 0px;
+  width: 320px;
   margin: 0px;
+  text-align: left;
   box-shadow: 2px 2px 4px #888;
-}
-
-/* For whatever reason the iframe has some whitespace around it
-* and this fixes the whitespace */
-#feedback-frame {
-  margin-bottom: -5px;
-  margin-right: -1px;
 }
 /*********************************/
 
@@ -851,6 +881,7 @@ img.indent, div.indent {
 .big-idea,
 .learning-goal {
   font-weight: 400;
+  margin-left: 2rem; /* one list level in, to stand apart from resources */
 }
 
 /* Formatting stuff */
@@ -939,7 +970,7 @@ img.indent, div.indent {
   text-align: center;
   font-size: .8em;
   font-style: italic;
-  color: #808080;
+  color: #757575; /* was #808080 (3.9:1 on white) */
 }
 
 /***************************************/
@@ -971,10 +1002,11 @@ img.indent, div.indent {
   --selfcheck-incorrect-tint: rgba(220, 53, 69, 0.08);
   --selfcheck-partial: rgb(180, 83, 9);
   --selfcheck-feedback-border: #999;
-  /* The default <var> orange (#f1661d) only reaches ~2.8:1 on the tinted
-   * feedback backgrounds (and ~3.1:1 on white). This darker orange clears
-   * WCAG AA (>=4.5:1) on white and on both the green and red feedback tints. */
-  --selfcheck-var-color: #a83a00;
+  /* The default <var> orange (--var-color, 4.5:1 on white) drops to ~4.0:1
+   * on the tinted feedback backgrounds. This darker orange (the same value
+   * as bjc.css's --var-color-on-tint) clears WCAG AA (>=4.5:1) on white and
+   * on both the green (6.3:1) and red (6.3:1) feedback tints. */
+  --selfcheck-var-color: #a33100;
 
   /* Darken Bootstrap 5's default --bs-primary (#0d6efd) by ~15%. #0a58ca is
    * BS5's own "shade" of primary (used for :hover on .btn-primary), so it
@@ -982,6 +1014,23 @@ img.indent, div.indent {
    * fills like the self-check card header. */
   --bs-primary: #0a58ca;
   --bs-primary-rgb: 10, 88, 202;
+}
+
+/* BS5.3 buttons don't read --bs-primary — .btn-primary hardcodes #0d6efd in
+ * its own --bs-btn-* vars — so point them back at the darkened primary.
+ * Otherwise the quiz card header and its Check Answer button show two
+ * different blues. Hover/active are 15%/20% shades of #0a58ca (the stock
+ * hover #0b5ed7 would be *lighter* than this base, and the stock active
+ * would equal it). */
+.btn-primary {
+  --bs-btn-bg: var(--bs-primary);
+  --bs-btn-border-color: var(--bs-primary);
+  --bs-btn-hover-bg: #094bac;
+  --bs-btn-hover-border-color: #0846a2;
+  --bs-btn-active-bg: #0846a2;
+  --bs-btn-active-border-color: #084297;
+  --bs-btn-disabled-bg: var(--bs-primary);
+  --bs-btn-disabled-border-color: var(--bs-primary);
 }
 
 /* multiple choice question specific styling */
@@ -1166,6 +1215,10 @@ img.indent, div.indent {
 .MultipleChoice.card {
   margin-bottom: 20px;
   box-shadow: none;
+  /* Cards are flex containers, which don't overlap earlier floats — they
+   * get squeezed into the space beside them. Start the card below any
+   * floated sidenote/image/dev-tool button instead. */
+  clear: both;
 }
 
 /* 1.5rem inset between the card border and its content on all four
@@ -1195,7 +1248,11 @@ img.indent, div.indent {
 
 .MultipleChoice.card > .card-header {
   color: #fff;
-  background-color: var(--bs-border-color);
+  /* Fallback for a card with no .border-* state class (shouldn't happen —
+   * the template always starts at .border-primary). Gray-700 keeps the
+   * white text readable (7:1) where the old --bs-border-color (#dee2e6)
+   * made it invisible. */
+  background-color: var(--bs-gray-700, #495057);
 }
 
 .MultipleChoice.border-primary > .card-header {
@@ -1315,6 +1372,21 @@ img.indent, div.indent {
   .page-feedback {
     display: none;
   }
+}
+
+/* A collapse toggle opens a disclosure on this page rather than going
+ * somewhere, so it doesn't read as a link: the ▸/▾ marker added below is what
+ * identifies it, and it changes with the state. Underline on hover/focus so
+ * the control is still obviously interactive.
+ * (<summary> on a <details> disclosure -- see .disclosure-heading -- is not an
+ * anchor, so the reboot never underlines it.) */
+a[data-bs-toggle="collapse"] {
+  text-decoration: none;
+}
+
+a[data-bs-toggle="collapse"]:hover,
+a[data-bs-toggle="collapse"]:focus-visible {
+  text-decoration: underline;
 }
 
 a[data-bs-toggle="collapse"]:not([aria-expanded="true"])::after,
