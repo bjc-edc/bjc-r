@@ -1161,9 +1161,8 @@ table.videos td {
   z-index: 1;
 }
 
-/* Narrow screens and high zoom (WCAG 1.4.10 Reflow): at 320 CSS pixels wide,
- * which is also a 1280px window zoomed to 400%, content other than tables and
- * code should not need sideways scrolling. */
+/* Narrow screens and high zoom (WCAG 1.4.10 Reflow): at 320px wide, content
+ * other than tables and code should not need sideways scrolling. */
 
 /* Long web addresses and other unbroken strings wrap instead of overflowing. */
 main {
@@ -1180,9 +1179,17 @@ main iframe {
   max-width: 100%;
 }
 
+/* Three small charts side by side, each with its caption in the row below. */
+.chart-row-3 {
+  display: inline-grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  max-width: 100%;
+  text-align: center;
+}
+
 @media (max-width: 575.98px) {
-  /* Side notes are 20% or 40% of the width, which leaves no room for a word
-   * on a phone. Show them full width, before the text they sit beside. */
+  /* Side notes (20% or 40% wide) have no room for a word on a phone, so show
+   * them full width. */
   .sidenote,
   .sidenoteBig {
     float: none;
@@ -1190,12 +1197,22 @@ main iframe {
     margin-left: 0;
     margin-right: 0;
   }
+
+  /* One chart per row, each followed by its own caption. */
+  .chart-row-3 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .chart-row-3 > :nth-child(1) { order: 1; }
+  .chart-row-3 > :nth-child(4) { order: 2; }
+  .chart-row-3 > :nth-child(2) { order: 3; }
+  .chart-row-3 > :nth-child(5) { order: 4; }
+  .chart-row-3 > :nth-child(3) { order: 5; }
+  .chart-row-3 > :nth-child(6) { order: 6; }
 }
 
 @media (max-width: 767.98px) {
   /* The project name is laid over a fixed spot on the "Save this as" picture.
-   * When the picture shrinks to fit, the name no longer lines up and runs off
-   * the screen, so show it on its own line under the picture. */
+   * When the picture shrinks, show the name on its own line under it. */
   div.saveAs,
   div.newProject {
     display: flex;
