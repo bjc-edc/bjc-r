@@ -97,6 +97,7 @@ llab.paths.css_files = [
 llab.paths.scripts = [
     "lib/jquery-3.7.0.slim.min.js",
     "script/library.js",             // must not depend on jQuery
+    "script/icon.js",                // <bjc-icon>; needs llab.t from library.js
     "script/quiz/multiplechoice.js",
     "script/curriculum.js",
     "script/course.js",
