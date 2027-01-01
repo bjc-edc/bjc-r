@@ -506,7 +506,7 @@ llab.createTitleNav = function() {
           </button>
           <ul class="dropdown-menu" aria-labelledby="dropdown-langs">
             <li><a class="js-switch-lang-en dropdown-item">English</a></li>
-            <li><a class="js-switch-lang-es dropdown-item">Espa\u00F1ol</a></li>
+            <li><a class="js-switch-lang-es dropdown-item" lang="es">Espa\u00F1ol</a></li>
           </ul>
         </li>
         <li class="nav-btn-group nav-btn-group-first">${previousPageButton}</li>

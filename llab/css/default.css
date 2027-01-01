@@ -43,14 +43,20 @@ body {
   padding: 50px 1em 1em; /* padding top is reset by JS on load. */
 }
 
+/* Keep focused controls clear of the fixed 62px navbar when the browser
+ * scrolls them into view, e.g. on Shift+Tab. (WCAG 2.4.11) */
+html {
+  scroll-padding-top: 80px;
+}
+
 /* .anchor-target is every box llab.addContentAnchors numbered. Its ID is
  * assigned after the page loads, so :target never matches it -- without the
  * rule here the box would land behind the navbar. */
 :target,
 .anchor-target {
-  /* Offset for in-page links because of fixed nav bar */
-  /* Larger value than nav for extra roominess */
-  scroll-margin-top: 140px !important;
+  /* Offset for in-page links because of fixed nav bar. Adds to the 80px
+   * scroll-padding-top on html, for 140px in all: extra roominess. */
+  scroll-margin-top: 60px !important;
 }
 
 /* An anchor target is focused when scrolled to, so the next Tab continues
