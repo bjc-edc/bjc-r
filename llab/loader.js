@@ -117,7 +117,7 @@ llab.optionalLibs = {
     },
     gifffer: {
         css: null,
-        js: 'lib/gifffer.min.js'
+        js: 'lib/gifffer.js'
     }
 };
 
