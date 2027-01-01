@@ -22,6 +22,7 @@ module BJCSpecs
   GENERAL_PAGES = [
     # For the BJC Team, but technically public
     'docs/style_guide',
+    'docs/icon_style_guide',
     'docs/best_practices',
     'docs/translations',
     # Empty Topic pages, but are publicly visible.

@@ -79,3 +79,16 @@ jobs:
           bundler-cache: true
       - name: self-check feedback tests
         run: bundle exec rspec utilities/specs/self_check_feedback_spec.rb
+
+  # <bjc-icon>: the words and picture of each icon. These must pass.
+  icons:
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: ruby/setup-ruby@v1
+        with:
+          # Specified by .tool-versions
+          bundler-cache: true
+      - name: icon tests
+        run: bundle exec rspec utilities/specs/icon_spec.rb
