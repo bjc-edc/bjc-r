@@ -60,6 +60,7 @@ refresh. Images and other assets cache normally, which keeps page loads fast.
 | `./run-server --https` | Serve over https (see below) |
 | `./run-server --no-open` | Don't open a browser window |
 | `./run-server --make-cert` | Replace the https certificate |
+| `./run-server --read-only` | Turn off the in-page edit mode (below) |
 | `./run-server --help` | List every option |
 
 If the port is already in use, the server says so and tells you how to find what
@@ -89,6 +90,54 @@ security add-trusted-cert -r trustRoot -k ~/Library/Keychains/login.keychain-db 
 (You'll need to re-run that after each regeneration. If you'd rather not, a tool
 like [mkcert](https://github.com/FiloSottile/mkcert) can install a local CA once
 and issue certificates your browser trusts without a prompt.)
+
+## Editing Pages in the Browser
+
+When a page is served by `./run-server`, an **✎ Edit page** button appears in
+the bottom-left corner. It turns on an edit mode for that page:
+
+* **Click anything on the page** to open it. From there you can:
+  * **Leave a note.** It is saved into the HTML as a `<div class="todo">` box
+    right after the content you clicked, signed with your name, the date, and
+    any tags you give it:
+
+    ```html
+    <div class="todo" data-author="Ada Lovelace" data-date="2026-12-21T22:56:39Z" data-tags="content question">Is this still true in Snap! 11?</div>
+    ```
+
+    Notes are ordinary todo boxes, so they show up for anyone authoring the
+    HTML by hand and stay hidden on the published site, like every other
+    todo box.
+  * **Edit the HTML** of that element and save it straight to the file. Use
+    **↑ Parent** to widen the selection.
+* **The panel on the right lists every note on the page** (including the
+  `todo`, `comment` and `commentBig` boxes that were already there). You can
+  tag a note, jump to it, or resolve it, which deletes it. Tick some notes (or
+  none, for all of them) and:
+  * **Open a GitHub issue**: opens a pre-filled new issue on this checkout's
+    `origin` repository, with the tags as labels. Nothing is sent until you
+    submit it on GitHub.
+  * **Copy as an LLM prompt**: gives you a prompt, with the notes and the
+    source around them, to paste into a coding agent.
+* **Ask Claude** (optional) proposes a rewrite of the element you have open,
+  for you to review before saving. It appears when the Anthropic SDK is
+  installed (`pip install anthropic`) and you are signed in
+  (`ant auth login`, or set `ANTHROPIC_API_KEY`).
+
+Your name comes from `git config user.name`; you can change it in the panel.
+Every save is also recorded, with that name and the time, in
+`.dev/edit-log.jsonl`, which the panel shows as the page's edit history. Commit
+it along with your changes if you want the team to have that history.
+
+Nothing is committed for you: saves change the files in your checkout, so
+review them with `git diff` as usual. If a file changes on disk while the page
+is open, the next save is refused until you reload, so an edit never lands in
+the wrong place.
+
+The edit mode only exists on your own machine. It is not loaded on the
+published site, the server only accepts edits from pages it served itself, and
+`./run-server --read-only` turns it off entirely. Topic pages are built from
+`.topic` files, so there is nothing to edit on them; open a lab page instead.
 
 ## Contributing
 

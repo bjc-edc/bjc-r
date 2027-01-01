@@ -9,6 +9,7 @@ in production, so absolute links like `/bjc-r/img/...` resolve correctly.
     ./run-server --https         # https, generating a cert if needed
     ./run-server --make-cert     # regenerate the self-signed cert and exit
     ./run-server --no-open       # don't open a browser
+    ./run-server --read-only     # turn off the in-page edit mode
 """
 
 import argparse
@@ -21,6 +22,7 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 import dev_cert
+import dev_edit
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 
@@ -56,6 +58,10 @@ class BJCRequestHandler(SimpleHTTPRequestHandler):
     # second write for a ~40ms delayed ACK on every file.
     disable_nagle_algorithm = True
 
+    # The in-page edit mode (see dev_edit.py) may write to the checkout.
+    # `--read-only` turns it off.
+    allow_edits = True
+
     def __init__(self, *args, **kwargs):
         super().__init__(*args, directory=str(REPO_ROOT), **kwargs)
 
@@ -86,6 +92,21 @@ class BJCRequestHandler(SimpleHTTPRequestHandler):
         # A directory URL serves the index.html inside it.
         return path.endswith("/") or path.lower().endswith(UNCACHED_SUFFIXES)
 
+    def is_edit_api(self):
+        return getattr(self, "path", "").startswith(dev_edit.API_PREFIX)
+
+    def do_GET(self):
+        if self.allow_edits and self.is_edit_api():
+            dev_edit.handle(self, "GET")
+        else:
+            super().do_GET()
+
+    def do_POST(self):
+        if self.allow_edits and self.is_edit_api():
+            dev_edit.handle(self, "POST")
+        else:
+            self.send_error(405, "Only the edit API accepts POST")
+
     def send_head(self):
         if self.path == "/":
             self.send_response(302)
@@ -102,6 +123,10 @@ class BJCRequestHandler(SimpleHTTPRequestHandler):
         return super().send_head()
 
     def end_headers(self):
+        if self.is_edit_api():
+            # Never CORS-open: no other site may read or write this checkout.
+            super().end_headers()
+            return
         self.send_header("Access-Control-Allow-Origin", "*")
         self.send_header("Access-Control-Allow-Credentials", "true")
         self.send_header("Vary", "Origin")
@@ -176,6 +201,9 @@ def parse_args():
                         help="regenerate the self-signed certificate and exit")
     parser.add_argument("--no-open", action="store_true",
                         help="do not open a browser window")
+    parser.add_argument("--read-only", action="store_true",
+                        help="turn off the in-page edit mode, which can "
+                             "rewrite the HTML files in this checkout")
     return parser.parse_args()
 
 
@@ -186,11 +214,14 @@ def main():
         dev_cert.generate()
         return
 
+    BJCRequestHandler.allow_edits = not args.read_only
     context = dev_cert.ssl_context() if args.https else None
     server = start_server(args.port, context)
     url = f"{'https' if args.https else 'http'}://localhost:{args.port}{URL_PREFIX}/"
 
     print(f"Serving {REPO_ROOT} at {url}")
+    if not args.read_only:
+        print("Edit mode is on: use the \"Edit page\" button on any page.")
     print("Press Control-C to stop.")
 
     if not args.no_open:
