@@ -154,6 +154,7 @@ llab.TRANSLATIONS = {
     },
     'icon.take-turns-speaking': {
       en: 'Take Turns Speaking',
+      es: 'Hablen en turnos',
     },
     'icon.talk-with-another-pair': {
       en: 'Talk with Another Pair',
