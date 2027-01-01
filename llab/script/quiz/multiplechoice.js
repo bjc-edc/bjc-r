@@ -188,6 +188,15 @@ MC.prototype.render = function() {
         type = 'checkbox';
     }
 
+    // Name the group of choices by its question for screen readers (WCAG 1.3.1).
+    // The role goes on a wrapper because ARIA does not allow it on a <form>.
+    const promptId = `q-${this.num}-prompt`;
+    this.multipleChoice.find('.promptDiv').attr('id', promptId);
+    this.multipleChoice.find('.answer-choices-group').attr({
+        role: type === 'checkbox' ? 'group' : 'radiogroup',
+        'aria-labelledby': promptId
+    });
+
     // TODO: Bootstrap 5: revisit form CSS classes
     for (let i = 0; i < this.choices.length; i++) {
         optId = this.choices[i].identifier;
@@ -500,7 +509,9 @@ MC.prototype.getTemplate = function() {
     <div class='card-header questionType'>Multiple Choice</div>
     <div class='card-body currentQuestionBox'>
         <div class='promptDiv'></div>
-        <form class='answer-choices-form'></form>
+        <div class='answer-choices-group'>
+            <form class='answer-choices-form'></form>
+        </div>
     </div>
     <div class='interactionBox'>
         <div class='statusMessages'>
