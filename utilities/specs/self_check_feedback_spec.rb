@@ -65,18 +65,16 @@ def self_check_feedback_examples(url)
     it 'makes each question a landmark named by its title' do
       all('.MultipleChoice.Question', minimum: 2).each do |question|
         expect(question[:role]).to eq('form')
-        title = question.find('.card-header')
-        expect(question['aria-labelledby']).to eq(title[:id])
         # These are summary pages, so the title says where the question is from.
-        expect(title.text).to match(/\ASelf-Check Question from Lab \d+, Page \d+\z/)
+        expect(question['aria-label']).to match(/\ASelf-Check Question from Lab \d+, Page \d+\z/)
+        expect(question['aria-label']).to eq(question.find('.card-header').text)
       end
     end
 
     it 'names each button by its own text and its question' do
       all('.MultipleChoice.Question', minimum: 2).each do |question|
-        title_id = question.find('.card-header')[:id]
         question.all('button').each do |button|
-          expect(button['aria-labelledby']).to eq("#{button[:id]} #{title_id}")
+          expect(button['aria-label']).to eq("#{button.text(:all).strip}: #{question['aria-label']}")
         end
       end
     end

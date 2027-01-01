@@ -30,7 +30,7 @@ function MC(data, location, questionNumber) {
     this.multipleChoice = $(location);
 
     // make a copy of the template
-    var template = this.getTemplate(this.num);
+    var template = this.getTemplate();
     this.multipleChoice = $(template).insertAfter(location);
 
     // The anchor that summary pages link back to. questionNumber is this
@@ -145,12 +145,6 @@ MC.prototype.render = function() {
          * that we want to display as part of the question title. */
         if (this.content.additonal_info) {
             this.multipleChoice.find('.questionType').append(this.content.additonal_info);
-        } else {
-            /* The title names the question's landmark (see getTemplate), and
-             * on a lesson page every title reads the same. Number them for
-             * screen readers, so the questions can be told apart in a list. */
-            this.multipleChoice.find('.questionType').append(
-                ` <span class="visually-hidden">${this.num + 1}</span>`);
         }
         /* Render the prompt once. The prompt is identical across attempts, so we
          * intentionally do NOT rebuild it on "Try Again". Rebuilding it would
@@ -257,6 +251,8 @@ MC.prototype.render = function() {
             this.multipleChoice.find('.tryAgainButton').addClass('disabled').attr('disabled', true);
         }
     }
+
+    this.labelLandmark();
 
     // flag so that the we do not shuffle again during this visit
     this.previouslyRendered = true;
@@ -513,13 +509,28 @@ MC.prototype.clearFeedbackDiv = function() {
  * list of landmarks (the VoiceOver rotor, for one) has an entry per question.
  * The buttons are named by their own text plus that title: every question has
  * the same two, and a list of form controls should say whose each one is.
+ *
+ * The name is the title's text, copied into aria-label. Pointing
+ * aria-labelledby at the title instead makes VoiceOver read only its first
+ * piece, then "and 1 more item", when the title holds a link.
  */
-MC.prototype.getTemplate = function(num) {
-    let t = llab.translate,
-        titleId = `q-${num}-title`;
+MC.prototype.labelLandmark = function() {
+    let title = this.multipleChoice.find('.questionType').text()
+        .replace(/\s+/g, ' ').trim();
+    // On a lesson page every title reads the same, so number them.
+    if (!this.content.additonal_info) { title += ` ${this.num + 1}`; }
+
+    this.multipleChoice.attr('aria-label', title);
+    this.multipleChoice.find('.buttonDiv button').each(function() {
+        $(this).attr('aria-label', `${$(this).text().trim()}: ${title}`);
+    });
+};
+
+MC.prototype.getTemplate = function() {
+    let t = llab.translate;
     return `
-<div class='card border-primary MultipleChoice Question' role='form' aria-labelledby='${titleId}'>
-    <div class='card-header questionType' id='${titleId}'>Multiple Choice</div>
+<div class='card border-primary MultipleChoice Question' role='form'>
+    <div class='card-header questionType'>Multiple Choice</div>
     <div class='card-body currentQuestionBox'>
         <div class='promptDiv'></div>
         <div class='answer-choices-group'>
@@ -535,10 +546,10 @@ MC.prototype.getTemplate = function(num) {
             <table class='buttonTable' role="presentation"><tbody>
                 <tr role="presentation">
                     <td><div class='buttonDiv'>
-                        <button class='checkAnswerButton btn btn-primary' id='q-${num}-check' aria-labelledby='q-${num}-check ${titleId}'>${t("Check Answer")}</button>
+                        <button class='checkAnswerButton btn btn-primary'>${t("Check Answer")}</button>
                     </div></td>
                     <td><div class='buttonDiv'>
-                        <button class='tryAgainButton btn btn-primary' id='q-${num}-retry' aria-labelledby='q-${num}-retry ${titleId}'>${t("Try Again")}</button>
+                        <button class='tryAgainButton btn btn-primary'>${t("Try Again")}</button>
                     </div></td>
                 </tr>
             <tbody></table>
