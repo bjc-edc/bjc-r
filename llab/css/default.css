@@ -43,11 +43,8 @@ body {
   padding: 50px 1em 1em; /* padding top is reset by JS on load. */
 }
 
-/* Keep keyboard focus out from under the fixed navbar. When the browser
- * scrolls a focused control into view (most visibly on Shift+Tab, which brings
- * it to the top edge), it leaves this much room above it. Without it a small
- * control such as a self-check checkbox ends up completely behind the 62px
- * navbar. (WCAG 2.4.11 Focus Not Obscured (Minimum).) */
+/* Keep focused controls clear of the fixed 62px navbar when the browser
+ * scrolls them into view, e.g. on Shift+Tab. (WCAG 2.4.11) */
 html {
   scroll-padding-top: 80px;
 }
@@ -57,9 +54,8 @@ html {
  * rule here the box would land behind the navbar. */
 :target,
 .anchor-target {
-  /* Offset for in-page links because of fixed nav bar */
-  /* Larger value than nav for extra roominess. This adds to the 80px
-   * scroll-padding-top on html above: 80 + 60 = the 140px used before. */
+  /* Offset for in-page links because of fixed nav bar. Adds to the 80px
+   * scroll-padding-top on html, for 140px in all: extra roominess. */
   scroll-margin-top: 60px !important;
 }
 
