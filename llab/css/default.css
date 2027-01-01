@@ -43,14 +43,24 @@ body {
   padding: 50px 1em 1em; /* padding top is reset by JS on load. */
 }
 
+/* Keep keyboard focus out from under the fixed navbar. When the browser
+ * scrolls a focused control into view (most visibly on Shift+Tab, which brings
+ * it to the top edge), it leaves this much room above it. Without it a small
+ * control such as a self-check checkbox ends up completely behind the 62px
+ * navbar. (WCAG 2.4.11 Focus Not Obscured (Minimum).) */
+html {
+  scroll-padding-top: 80px;
+}
+
 /* .anchor-target is every box llab.addContentAnchors numbered. Its ID is
  * assigned after the page loads, so :target never matches it -- without the
  * rule here the box would land behind the navbar. */
 :target,
 .anchor-target {
   /* Offset for in-page links because of fixed nav bar */
-  /* Larger value than nav for extra roominess */
-  scroll-margin-top: 140px !important;
+  /* Larger value than nav for extra roominess. This adds to the 80px
+   * scroll-padding-top on html above: 80 + 60 = the 140px used before. */
+  scroll-margin-top: 60px !important;
 }
 
 /* An anchor target is focused when scrolled to, so the next Tab continues
