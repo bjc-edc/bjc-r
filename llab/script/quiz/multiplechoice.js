@@ -188,11 +188,8 @@ MC.prototype.render = function() {
         type = 'checkbox';
     }
 
-    // Tie the group of choices to its question for assistive technology.
-    // Each choice has its own label, but without a named group a screen reader
-    // user who tabs into the choices hears only the choice, not the question.
-    // The role goes on a wrapper because ARIA does not allow a group role on
-    // a <form>. (WCAG 1.3.1 Info and Relationships, 4.1.2 Name, Role, Value.)
+    // Name the group of choices by its question for screen readers (WCAG 1.3.1).
+    // The role goes on a wrapper because ARIA does not allow it on a <form>.
     const promptId = `q-${this.num}-prompt`;
     this.multipleChoice.find('.promptDiv').attr('id', promptId);
     this.multipleChoice.find('.answer-choices-group').attr({
