@@ -30,7 +30,7 @@ function MC(data, location, questionNumber) {
     this.multipleChoice = $(location);
 
     // make a copy of the template
-    var template = this.getTemplate();
+    var template = this.getTemplate(this.num);
     this.multipleChoice = $(template).insertAfter(location);
 
     // The anchor that summary pages link back to. questionNumber is this
@@ -40,32 +40,9 @@ function MC(data, location, questionNumber) {
     llab.markAnchorTarget(
         this.multipleChoice[0], llab.anchorID('self-check', this.num + 1));
 
-    // Each question is its own named landmark, so a screen reader's landmark
-    // list (e.g. the VoiceOver rotor) has one entry per question. The name
-    // carries the question's number because the visible title is the same on
-    // every question.
-    this.label = llab.translate('selfCheckLabel', { number: this.num + 1 });
-    this.multipleChoice.attr({ role: 'region', 'aria-label': this.label });
-    this.labelButton('.checkAnswerButton', 'Check Answer');
-    this.labelButton('.tryAgainButton', 'Try Again');
-
     //boolean to prevent shuffling after each answer submit
     this.previouslyRendered = false;
 }
-
-/**
- * Set the text of one of this question's buttons, and name it by its question.
- * Every question has the same two buttons, so in a list of form controls the
- * visible text alone ("Check Answer", "Check Answer", ...) does not say which
- * question a button belongs to. The name starts with the visible text so voice
- * control users can still say what they see (WCAG 2.5.3).
- */
-MC.prototype.labelButton = function(selector, textKey) {
-    let text = llab.translate(textKey);
-    this.multipleChoice.find(selector)
-        .html(text)
-        .attr('aria-label', `${text}: ${this.label}`);
-};
 
 
 MC.prototype.loadContent = function() {
@@ -168,6 +145,12 @@ MC.prototype.render = function() {
          * that we want to display as part of the question title. */
         if (this.content.additonal_info) {
             this.multipleChoice.find('.questionType').append(this.content.additonal_info);
+        } else {
+            /* The title names the question's landmark (see getTemplate), and
+             * on a lesson page every title reads the same. Number them for
+             * screen readers, so the questions can be told apart in a list. */
+            this.multipleChoice.find('.questionType').append(
+                ` <span class="visually-hidden">${this.num + 1}</span>`);
         }
         /* Render the prompt once. The prompt is identical across attempts, so we
          * intentionally do NOT rebuild it on "Try Again". Rebuilding it would
@@ -255,8 +238,8 @@ MC.prototype.render = function() {
         // if there is no correct answer to this question (ie, when they're filling out a form),
         // change button to say "save answer" and "edit answer" instead of "check answer" and "try again"
         // and don't show the number of attempts.
-        this.labelButton('.checkAnswerButton', 'Save Answer');
-        this.labelButton('.tryAgainButton', 'Edit Answer');
+        this.multipleChoice.find(".checkAnswerButton").html(t("Save Answer"));
+        this.multipleChoice.find(".tryAgainButton").html(t("Edit Answer"));
     } else {
         this.displayNumberAttempts(this.attempts);
     };
@@ -525,11 +508,18 @@ MC.prototype.clearFeedbackDiv = function() {
     }
 };
 
-MC.prototype.getTemplate = function() {
-    let t = llab.translate;
+/**
+ * Each question is a form landmark named by its title, so a screen reader's
+ * list of landmarks (the VoiceOver rotor, for one) has an entry per question.
+ * The buttons are named by their own text plus that title: every question has
+ * the same two, and a list of form controls should say whose each one is.
+ */
+MC.prototype.getTemplate = function(num) {
+    let t = llab.translate,
+        titleId = `q-${num}-title`;
     return `
-<div class='card border-primary MultipleChoice Question'>
-    <div class='card-header questionType'>Multiple Choice</div>
+<div class='card border-primary MultipleChoice Question' role='form' aria-labelledby='${titleId}'>
+    <div class='card-header questionType' id='${titleId}'>Multiple Choice</div>
     <div class='card-body currentQuestionBox'>
         <div class='promptDiv'></div>
         <div class='answer-choices-group'>
@@ -545,10 +535,10 @@ MC.prototype.getTemplate = function() {
             <table class='buttonTable' role="presentation"><tbody>
                 <tr role="presentation">
                     <td><div class='buttonDiv'>
-                        <button class='checkAnswerButton btn btn-primary'>${t("Check Answer")}</button>
+                        <button class='checkAnswerButton btn btn-primary' id='q-${num}-check' aria-labelledby='q-${num}-check ${titleId}'>${t("Check Answer")}</button>
                     </div></td>
                     <td><div class='buttonDiv'>
-                        <button class='tryAgainButton btn btn-primary'>${t("Try Again")}</button>
+                        <button class='tryAgainButton btn btn-primary' id='q-${num}-retry' aria-labelledby='q-${num}-retry ${titleId}'>${t("Try Again")}</button>
                     </div></td>
                 </tr>
             <tbody></table>

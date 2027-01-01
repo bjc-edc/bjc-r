@@ -37,11 +37,6 @@ llab.TRANSLATIONS = {
       en: 'Self-Check Question',
       es: 'Autoevaluación',
     },
-    // Names each question's landmark; see MC in quiz/multiplechoice.js.
-    'selfCheckLabel': {
-      en: 'Self-Check Question %{number}',
-      es: 'Pregunta de autoevaluación %{number}',
-    },
     'Try Again': {
       es: 'Intentarlo de nuevo',
     },

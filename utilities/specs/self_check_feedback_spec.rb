@@ -61,23 +61,22 @@ def self_check_feedback_examples(url)
 
     # A screen reader lists a page's landmarks and its form controls (the
     # VoiceOver rotor, for one). Each question has to be findable in those
-    # lists, and told apart from the page's other questions.
-    it 'makes each question a landmark with its own name' do
-      names = all('.MultipleChoice.Question', minimum: 2).map do |question|
-        expect(question[:role]).to eq('region')
-        question['aria-label']
+    # lists, under the title its card shows.
+    it 'makes each question a landmark named by its title' do
+      all('.MultipleChoice.Question', minimum: 2).each do |question|
+        expect(question[:role]).to eq('form')
+        title = question.find('.card-header')
+        expect(question['aria-labelledby']).to eq(title[:id])
+        # These are summary pages, so the title says where the question is from.
+        expect(title.text).to match(/\ASelf-Check Question from Lab \d+, Page \d+\z/)
       end
-
-      expect(names).to all(match(/\S/))
-      expect(names.uniq).to eq(names)
-      expect(names.first).to match(/Question 1\z/)
     end
 
-    it 'names each button by its question, starting with its visible text' do
+    it 'names each button by its own text and its question' do
       all('.MultipleChoice.Question', minimum: 2).each do |question|
+        title_id = question.find('.card-header')[:id]
         question.all('button').each do |button|
-          visible_text = button.text(:all).strip
-          expect(button['aria-label']).to eq("#{visible_text}: #{question['aria-label']}")
+          expect(button['aria-labelledby']).to eq("#{button[:id]} #{title_id}")
         end
       end
     end
