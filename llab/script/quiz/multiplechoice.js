@@ -40,9 +40,32 @@ function MC(data, location, questionNumber) {
     llab.markAnchorTarget(
         this.multipleChoice[0], llab.anchorID('self-check', this.num + 1));
 
+    // Each question is its own named landmark, so a screen reader's landmark
+    // list (e.g. the VoiceOver rotor) has one entry per question. The name
+    // carries the question's number because the visible title is the same on
+    // every question.
+    this.label = llab.translate('selfCheckLabel', { number: this.num + 1 });
+    this.multipleChoice.attr({ role: 'region', 'aria-label': this.label });
+    this.labelButton('.checkAnswerButton', 'Check Answer');
+    this.labelButton('.tryAgainButton', 'Try Again');
+
     //boolean to prevent shuffling after each answer submit
     this.previouslyRendered = false;
 }
+
+/**
+ * Set the text of one of this question's buttons, and name it by its question.
+ * Every question has the same two buttons, so in a list of form controls the
+ * visible text alone ("Check Answer", "Check Answer", ...) does not say which
+ * question a button belongs to. The name starts with the visible text so voice
+ * control users can still say what they see (WCAG 2.5.3).
+ */
+MC.prototype.labelButton = function(selector, textKey) {
+    let text = llab.translate(textKey);
+    this.multipleChoice.find(selector)
+        .html(text)
+        .attr('aria-label', `${text}: ${this.label}`);
+};
 
 
 MC.prototype.loadContent = function() {
@@ -232,8 +255,8 @@ MC.prototype.render = function() {
         // if there is no correct answer to this question (ie, when they're filling out a form),
         // change button to say "save answer" and "edit answer" instead of "check answer" and "try again"
         // and don't show the number of attempts.
-        this.multipleChoice.find(".checkAnswerButton").html(t("Save Answer"));
-        this.multipleChoice.find(".tryAgainButton").html(t("Edit Answer"));
+        this.labelButton('.checkAnswerButton', 'Save Answer');
+        this.labelButton('.tryAgainButton', 'Edit Answer');
     } else {
         this.displayNumberAttempts(this.attempts);
     };
