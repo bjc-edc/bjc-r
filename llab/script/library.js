@@ -347,25 +347,6 @@ llab.stripComments = function(line) {
     return line;
 };
 
-/* Google Analytics Tracking
- * To make use of this code, the two ga() functions need to be called
- * on each page that is loaded, which means this file must be loaded.
- */
-if (llab.GACode) {
-    document.head.appendChild(getTag(
-        'script',
-        `https://www.googletagmanager.com/gtag/js?id=${llab.GACode}`,
-        'text/javascript'
-    ));
-    window.dataLayer = window.dataLayer || [];
-    function gtag(){ dataLayer.push(arguments); }
-    gtag('js', new Date());
-    gtag('config', llab.GACode, {
-        // page_title: document && document.querySelector('title').textContent,
-        page_location: document.URL
-    });
-}
-
 /* Plausible Analytics
  * The script records the first pageview itself, and wraps history.pushState
  * (and listens for popstate), so the fetch-based page navigation in

@@ -49,9 +49,6 @@ llab.alt_topic_page = llab.rootURL + "topic/topic.html";
 llab.empty_curriculum_page_path = llab.llab_path + "html/empty-curriculum-page.html";
 
 
-// google analytics token
-llab.GACode = 'G-WK0EW5GQRZ';
-
 // Plausible analytics script. The Plausible site is baked into the script URL.
 llab.PLAUSIBLE_SCRIPT = 'https://plausible.snapblocks.app/js/pa-hzijjR2Ly8sFi4ss8aGaX.js';
 

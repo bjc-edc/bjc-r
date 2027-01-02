@@ -1,5 +1,4 @@
 // TODO: Save Selectors for button states and buttons
-// TODO: Bind click events to google analytics
 // TODO: Namespace everything
 // TODO: Cache selections of elements
 // TODO: Delay writing to DOM until everything is fully rendered
@@ -387,17 +386,6 @@ MC.prototype.checkAnswer = function() {
         // was the red card border, which color-blind and screen-reader users
         // cannot perceive.
         this.multipleChoice.find('.resultMessageDiv').html(llab.translate('incorrectMessage'));
-    }
-
-    // Update Google Analytics
-    if (typeof ga === 'function') {
-        ga('send', 'event', {
-            eventCategory: 'Quiz',
-            eventAction: 'checkAnswer',
-            eventLabel: this.interaction.attr('identifier'),
-            eventValue: isCorrect ? 1 : 0,
-            nonInteraction: true // don't count this as an interaction
-        });
     }
 
     // Move focus off the now-disabled Check Answer button (disabling the

@@ -735,13 +735,6 @@ llab.rerenderPage = (body, title, path, docLang) => {
   if (!llab.scrollToAnchor()) {
     window.scrollTo({ top: 0, behavior: 'instant' });
   }
-
-  if (llab.GACode) {
-    gtag('config', llab.GACode, {
-      page_title: title,
-      page_location: location.href // Full URL is required.
-    });
-  }
 }
 
 // Called when we load a new document via a fetch.

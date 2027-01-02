@@ -35,11 +35,8 @@ llab.topic_launch_page = llab.llab_path + "html/topic.html";
 llab.alt_topic_page = llab.rootURL + "topic/topic.html";
 llab.empty_curriculum_page_path = llab.llab_path + "html/empty-curriculum-page.html";
 
-// google analytics token
-llab.GACode = 'G-WK0EW5GQRZ';
-
 // Plausible analytics. The site this reports to is baked into the script
-// itself (currently the "bjc.edc.org" site), NOT taken from the page's
+// itself (the site named "bjc-r"), NOT taken from the page's
 // hostname, so every domain serving this repo reports to the same Plausible
 // site. Filter by Hostname in the dashboard to tell them apart.
 llab.PLAUSIBLE_SCRIPT = 'https://plausible.snapblocks.app/js/pa-hzijjR2Ly8sFi4ss8aGaX.js';
@@ -84,7 +81,6 @@ llab.FEEDBACK_FORM = {
 // Third-party origins we contact during page load. Pre-warming the
 // connection (DNS + TLS) shaves time off the first request to each.
 llab.PRECONNECT_ORIGINS = [
-    'https://www.googletagmanager.com',
     'https://plausible.snapblocks.app',
     'https://js.sentry-cdn.com',
 ];
@@ -181,7 +177,7 @@ llab.styleTag = (href) => getTag('link', href, 'text/css', { 'rel': 'stylesheet'
 // Resource hints. Inserted up front so the preload scanner can kick off
 // downloads while stage 0 is still booting.
 llab.preloadTag = (href, as) => getTag('link', href, null, { 'rel': 'preload', 'as': as });
-// No crossorigin: the actual GA/Sentry script loads aren't CORS, so a
+// No crossorigin: the actual Plausible/Sentry script loads aren't CORS, so a
 // crossorigin preconnect wouldn't be reused for them.
 llab.preconnectTag = (href) => {
     let tag = document.createElement('link');
