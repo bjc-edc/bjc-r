@@ -90,6 +90,18 @@ llab.secondarySetUp = function () {
   // Get the topic file and step from the URL
   llab.file = llab.getQueryParameter("topic");
 
+  // Start from the page's own title; the course, unit and lab names are
+  // filled in as the course page and topic file arrive.
+  llab.printIdentity = { course: '', unit: '', lab: '' };
+  llab.updatePrintIdentity();
+  let course = llab.getQueryParameter('course');
+  llab.fetchCourseTitle(course).then(title => {
+    // Ignore the answer if a dynamic page load changed course meanwhile.
+    if (course !== llab.getQueryParameter('course')) { return; }
+    llab.printIdentity.course = title;
+    llab.updatePrintIdentity();
+  }).catch(llab.handleError);
+
   // fix snap links so they run snap
   $('.js-run, a.run').each(function(_i) {
     $(this).attr('target', '_blank');
@@ -123,8 +135,10 @@ llab.secondarySetUp = function () {
   // TODO: Figure a nicer place to put all of these...
   // TODO: Rewrite the function to not scan every element.
   if ($('[w3-include-html]').length) {
-    w3.includeHTML();
+    // Included content can hold hints too.
+    w3.includeHTML(llab.markPrintHints);
   }
+  llab.markPrintHints();
 
   // Make it easy to make little color swatch boxes.
   // These are useful when teaching about RGB.
@@ -183,7 +197,9 @@ llab.processLinks = (data) => {
     i = 0,
     len = topicArray.length,
     pageCount = -1,
-    urlOpen, urlClose;
+    urlOpen, urlClose,
+    // For printouts: the unit's title, and the heading (lab) this page is under.
+    unitTitle = '', currentHeading = '', labTitle = '';
 
   // Prevent src, title from being added to other URLs.
   delete params.src;
@@ -210,6 +226,7 @@ llab.processLinks = (data) => {
 
       itemContent = line.slice(sepIndex + 1);
       itemContent = $.trim(itemContent);
+      unitTitle = itemContent;
 
       // Create a special Title link and add a separator.
       itemContent = llab.spanTag(itemContent, 'main-topic-link');
@@ -226,6 +243,7 @@ llab.processLinks = (data) => {
     if (isHeading) {
       itemContent = line.slice(sepIndex + 1);
       itemContent = $.trim(itemContent);
+      currentHeading = itemContent;
       ddItem = llab.dropdownItem(itemContent);
       ddItem.addClass('dropdown-header');
       list.append(ddItem);
@@ -263,6 +281,7 @@ llab.processLinks = (data) => {
     // Make the current step have an arrow in the dropdown menu
     if (isCurrentPage) {
       llab.pageNum = pageCount;
+      labTitle = currentHeading;
       itemContent = llab.spanTag(itemContent, 'current-page-arrow');
     }
 
@@ -304,6 +323,12 @@ llab.processLinks = (data) => {
   });
 
   llab.indicateProgress(llab.url_list.length, llab.thisPageNum() + 1);
+
+  // Topic files may use inline HTML (Snap<em>!</em>); printouts want text.
+  let plainText = html => $('<span>').html(html).text();
+  llab.printIdentity.unit = plainText(unitTitle);
+  llab.printIdentity.lab = plainText(labTitle);
+  llab.updatePrintIdentity();
 }; // end processLinks()
 
 
@@ -775,6 +800,107 @@ llab.addFooter = () => {
     </div>
   </footer>`
   );
+};
+
+// PRINTOUT IDENTITY
+// Every printout carries one line naming the site and where the page sits in
+// it: "The Beauty and Joy of Computing    Unit 3: Data Structures · Lab 1: …"
+// Where the browser supports CSS page-margin boxes (Chrome and Edge 131+) the
+// line runs along the foot of every sheet, fed by the custom properties set
+// here (see the @page rule in default.css). Elsewhere the .print-identity row
+// prints once, at the end of the page. Neither shows on screen.
+llab.printIdentity = { course: '', unit: '', lab: '' };
+
+llab.updatePrintIdentity = function() {
+  let site = llab.t('siteName'),
+    id = llab.printIdentity,
+    // The CSP course is itself titled "Beauty and Joy of Computing".
+    sameName = (a, b) => a.toLowerCase().replace(/^(the|la) /, '') ===
+      b.toLowerCase().replace(/^(the|la) /, ''),
+    cssString = text => `"${text.replace(/["\\]/g, '\\$&')}"`,
+    // Without a topic file there is no unit or lab: fall back to the title.
+    parts = [id.course].concat(id.unit || id.lab ? [id.unit, id.lab] : [document.title]);
+
+  parts = parts.map(part => (part || '').replace(/\s+/g, ' ').trim())
+    .filter((part, i, all) => part && !sameName(part, site) && all.indexOf(part) === i);
+  let page = parts.join(' · ');
+
+  if ($('.print-identity').length === 0) {
+    $(document.body).append(`
+      <div class="print-identity">
+        <span class="print-identity-site js-printSite"></span>
+        <span class="js-printPage"></span>
+      </div>`);
+  }
+  $('.js-printSite').text(site);
+  $('.js-printPage').text(page);
+
+  let root = document.documentElement;
+  root.style.setProperty('--llab-print-site', cssString(site));
+  root.style.setProperty('--llab-print-page', cssString(page));
+  root.classList.toggle('llab-page-margin-boxes', typeof CSSMarginRule !== 'undefined');
+};
+
+// PRINTING "CLICK FOR MORE" HINTS
+// On paper a hint's toggle text ("Click for a hint.") is noise, and a box
+// holding nothing but collapsed hints is an empty rectangle. The print styles
+// in default.css hide both, but CSS cannot see text, so tag two cases here:
+//   .print-keep-toggle  the toggle is a phrase inside a sentence ("You can
+//                       watch [this animation] to get some ideas."); hiding
+//                       it would garble the sentence, so its words print.
+//   .print-hint-only    the element has nothing to print besides hints, so
+//                       it stays off the page until one of them is expanded.
+llab.markPrintHints = function() {
+  const TOGGLES = 'a[data-bs-toggle="collapse"]:not(.expansion-menu)';
+  // What may be hidden outright. Never a list item (the list would
+  // renumber), nor the content of an outer hint, nor the page itself.
+  const WRAPPERS = ['P', 'DIV', 'SPAN', 'STRONG', 'EM', 'BLOCKQUOTE'];
+  let isText = node => node && node.nodeType === Node.TEXT_NODE,
+    // "...you can follow [these steps]." / "[This animation] shows how..."
+    endsMidSentence = node => isText(node) && /[\p{L}\p{N},]\s*$/u.test(node.nodeValue),
+    continuesSentence = node => isText(node) && /^\s*\p{Ll}/u.test(node.nodeValue),
+    printsNothingElse = element => {
+      let rest = element.cloneNode(true);
+      rest.querySelectorAll(`${TOGGLES}, .collapse, ${llab.DEVELOPER_CLASSES}`)
+        .forEach(el => el.remove());
+      // A badge from img/icons ("Read More") labels the hint; it isn't content.
+      return rest.textContent.trim() === '' &&
+        !rest.querySelector('img:not([src*="/img/icons/"]), svg, canvas, video, iframe');
+    };
+
+  $(TOGGLES).each((_i, toggle) => {
+    let inSentence = endsMidSentence(toggle.previousSibling) ||
+      continuesSentence(toggle.nextSibling);
+    toggle.classList.toggle('print-keep-toggle', inSentence);
+    if (inSentence) { return; }
+
+    // Tag each enclosing wrapper, outward, for as long as hints are all it holds.
+    let wrapper = toggle.parentElement;
+    while (wrapper && WRAPPERS.includes(wrapper.tagName) &&
+        !wrapper.matches(`${FULL}, .collapse`) && printsNothingElse(wrapper)) {
+      wrapper.classList.add('print-hint-only');
+      wrapper = wrapper.parentElement;
+    }
+  });
+};
+
+// A course's name is the <title> of its course page. Asked for once per
+// session, and usually answered from the HTTP cache: readers arrive via
+// the course page.
+llab.fetchCourseTitle = function(course) {
+  // No course, or a course page on another site.
+  if (!course || course.indexOf('//') !== -1) { return Promise.resolve(''); }
+
+  let key = `course-title:${course}`, cached = llab.read_cache(key);
+  if (cached !== undefined) { return Promise.resolve(cached); }
+
+  return fetch(llab.courses_path + course)
+    .then(response => response.ok ? response.text() : '')
+    .then(html => {
+      let title = new DOMParser().parseFromString(html, 'text/html').title;
+      llab.set_cache(key, title);
+      return title;
+    });
 };
 
 llab.translated_page_url = function() {

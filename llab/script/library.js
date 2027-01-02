@@ -13,6 +13,11 @@ llab.PRODUCTION_SERVERS = [ 'bjc.berkeley.edu', 'bjc.edc.org', 'cs10.org' ]
 
 ////// TRANSLATIONS -- Shared Across All Files.
 llab.TRANSLATIONS = {
+    // Printed on every printout; see llab.updatePrintIdentity().
+    'siteName': {
+      en: 'The Beauty and Joy of Computing',
+      es: 'La belleza y alegría de la informática',
+    },
     'ifTime': {
       en: 'If There Is Time…',
       es: 'Si hay tiempo…',

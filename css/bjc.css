@@ -1110,6 +1110,10 @@ table.videos td {
     font-size: 1em;
   }
 
+  /* Boxes that rely on a background fill on screen get a thin border in
+   * print, since backgrounds don't (and shouldn't) print.
+   * (.forYouToDo, .ifTime, .takeItFurther, .quote*, etc. already have
+   * borders of their own that print.) */
   .sidenote,
   .sidenoteBig,
   .endnote,
@@ -1127,17 +1131,114 @@ table.videos td {
   .dialogue,
   .narrower,
   .narrowblue,
-  .narrowpurple {
+  .narrowpurple,
+  .learn,
+  .atwork,
+  .atworkFullWidth,
+  .apStandards,
+  .Standards,
+  .time,
+  div.CSPpeach,
+  div.visualgreen,
+  div.visualcyan,
+  div.visualpurple,
+  div.visualyellow,
+  div.visualsalmon,
+  div.socialorange {
     border: 0.5px solid;
   }
 
-  /* Current excludes .forYouToDo, .ifTime, .takeItFurther, Also, we need to find a way to make ITIT and TIFs show up on the printouts. --MF, 7/25/19 */
-  .todo,
-  .comment,
-  .commentBig {
+  /* Short callout boxes read poorly when split; keep each on one page.
+   * (Potentially long boxes — .forYouToDo, .endnote, ITITs, TIFs — are
+   * left free to break so they can't force a mostly-blank page.) */
+  .sidenote,
+  .sidenoteBig,
+  .vocab,
+  .vocabBig,
+  .vocabFullWidth,
+  .vocabSummary,
+  .exam,
+  .examBig,
+  .learn,
+  .takeNote,
+  .time,
+  .apStandards,
+  .atwork {
+    break-inside: avoid;
+  }
+
+  /* ITITs, TIFs, and teased sections become <details> at runtime (see
+   * TOGGLE_HEADINGS in curriculum.js). Unexpanded ones vanish from the
+   * printout; expanded ones print their heading (minus the ▸/▾ toggle
+   * arrow) and contents. */
+  details:not([open]) {
     display: none;
   }
+  details > summary::after,
+  details[open] > summary::after {
+    content: none;
+  }
+  /* A teaser (sample pictures) is the top half of a box whose bottom half
+   * is the teased <details>. With that hidden the teaser is a bottomless
+   * box of unexplained pictures, so it goes too. */
+  .takeItTeaser:has(+ details:not([open])) {
+    display: none;
+  }
+
+  /* Animated GIFs (via Gifffer) print their pre-selected still frame.
+   * Hide the play-button overlay and note that the animation is online. */
+  .gifffer-play-button {
+    display: none;
+  }
+  /* Gifffer sizes its wrapper to the image with inline styles; release it
+   * so the note gets a line of its own instead of overprinting what follows. */
+  div:has(> .gifffer-play-button) {
+    width: auto !important;
+    height: auto !important;
+  }
+  div:has(> .gifffer-play-button)::after {
+    content: "This image is an animated GIF; view the animation online.";
+    display: block;
+    font-style: italic;
+    font-size: 0.9em;
+  }
+
+  /* Never print developer comments (llab.DEVELOPER_CLASSES). !important:
+   * toggling them visible on dev machines sets an inline display style. */
+  .todo,
+  .comment,
+  .commentBig,
+  .ap-standard,
+  .csta-standard {
+    display: none !important;
+  }
   /* End media print */
+}
+
+/* A "student response" area that only appears in print: on paper it is an
+ * empty box students can hand-write an answer in; on screen it takes no
+ * space at all.
+ * Usage: <div class="studentResponse"></div>
+ * An optional label can be set with data-prompt="Your answer:" and the
+ * default height can be overridden with an inline style. */
+.studentResponse {
+  display: none;
+}
+
+@media print {
+  .studentResponse {
+    display: block;
+    min-height: 8em;
+    border: 0.5px solid;
+    margin: 0.5em 0 1em;
+    padding: 0.5em;
+    break-inside: avoid;
+  }
+
+  .studentResponse::before {
+    content: attr(data-prompt);
+    font-style: italic;
+  }
 }
 
 /* Tables with Grids */
