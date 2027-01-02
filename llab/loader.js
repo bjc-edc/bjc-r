@@ -36,7 +36,7 @@ llab.alt_topic_page = llab.rootURL + "topic/topic.html";
 llab.empty_curriculum_page_path = llab.llab_path + "html/empty-curriculum-page.html";
 
 // Plausible analytics. The site this reports to is baked into the script
-// itself (currently the "bjc.edc.org" site), NOT taken from the page's
+// itself (the site named "bjc-r"), NOT taken from the page's
 // hostname, so every domain serving this repo reports to the same Plausible
 // site. Filter by Hostname in the dashboard to tell them apart.
 llab.PLAUSIBLE_SCRIPT = 'https://plausible.snapblocks.app/js/pa-hzijjR2Ly8sFi4ss8aGaX.js';
