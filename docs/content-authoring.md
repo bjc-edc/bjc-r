@@ -36,6 +36,11 @@ update this soon to describe how to use them.
 * Tips
 * Special Headings
 * Definitions
+* Print-only student response boxes: `<div class="studentResponse"></div>`
+  renders nothing on screen, but prints as an empty bordered box for students
+  to hand-write an answer in. Add an optional label with
+  `data-prompt="Your answer:"`, and override the default height with an
+  inline `style="min-height: 12em;"` if more room is needed.
 
 
 ## Content Management

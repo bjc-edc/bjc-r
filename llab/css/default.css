@@ -1302,45 +1302,204 @@ img.indent, div.indent {
 
 /********************************/
 
+/* The printout's "site + course / unit / lab" line never shows on screen;
+ * see llab.updatePrintIdentity() in curriculum.js and the print rules below. */
+.print-identity {
+  display: none;
+}
+
 @media print {
   /** Hide these items from printing:
-   *  Navbars / dropdown menus
-   *  Navbars / dropdown menus
-   *  bottom back/next buttons
-   *  feedback scripts
+   *  Navbars (top fixed bar and bottom back/next bar) with their menus
+   *  feedback prompts, the sponsor-logo footer, dev-only buttons
    *
    * Ensure full width/height and minimal borders.
-   * TODO: Put a BJC Logo / Course name + unit/lab number somewhere.
    */
 
   html, body, .full {
     width: 100%;
-    height: 100%;
+    height: auto;
     padding: 0;
     margin: 0;
   }
 
+  /* The navbar is position: fixed, so curriculum.js sets an inline
+   * padding-top on <body> to clear it; with the navbar hidden that padding
+   * would print as a blank band at the top of page 1. */
+  body {
+    padding-top: 0 !important;
+  }
+
+  /* Un-hide the visually-hidden <h1> and style it as the printout's
+   * header, so every printout starts with its lab + page title. */
   .title-small-screen {
     position: static;
     width: auto;
     height: auto;
     overflow: visible;
     clip: auto;
-    font-size: 1.2em;
-    margin: 0;
-    padding: 0 0 0.5em 0;
+    font-size: 1.4em;
+    font-weight: 800;
+    margin: 0 0 1em 0;
+    padding: 0 0 0.25em 0;
+    border-bottom: 2px solid #000;
   }
 
-  nav.nav,
+  nav.navbar,
+  .trapezoid,
+  .skip-link,
   .full-bottom-bar,
   .page-feedback,
   .course_link,
+  .js-commentBtn,
+  .js-openProdLink,
+  .hoverinfo,
   footer {
     display: none;
   }
 
   /* Hide URLs of links. */
   a[href]:after { content: ""; }
+
+  /* One line naming the site and the page's course / unit / lab.
+   * Browsers with CSS page-margin boxes (Chrome and Edge 131+) run it along
+   * the foot of every sheet, with a page number. Authored margin boxes
+   * replace the browser's own footer (URL + page number) on that edge.
+   * Two boxes rather than three: a centered box may only grow until it
+   * would touch the wider side box, so a long lab title wrapped early. */
+  @page {
+    @bottom-left {
+      content: var(--llab-print-site, "");
+      font: 800 8pt 'work_sansregular', 'Open Sans', Helvetica, Arial, sans-serif;
+      white-space: nowrap;
+    }
+    @bottom-right {
+      content: var(--llab-print-page, "") "\2003\2003" counter(page) " / " counter(pages);
+      font: 8pt 'work_sansregular', 'Open Sans', Helvetica, Arial, sans-serif;
+      text-align: right;
+      padding-left: 2em; /* a long line wraps; keep it clear of the site name */
+    }
+  }
+
+  /* Everywhere else the same line prints once, after the content. */
+  .print-identity {
+    display: flex;
+    justify-content: space-between;
+    gap: 2em;
+    clear: both;
+    margin-top: 2em;
+    padding-top: 0.5em;
+    border-top: 1px solid #000;
+    font-size: 0.85em;
+    break-inside: avoid;
+  }
+  .print-identity-site {
+    font-weight: 800;
+  }
+  .llab-page-margin-boxes .print-identity {
+    display: none;
+  }
+
+  /* Images print without the drop shadow, which is decoration for screens
+   * and only costs toner on paper. */
+  img {
+    -webkit-filter: none;
+    filter: none;
+    break-inside: avoid;
+  }
+
+  /* Halve the screen indentation; paper is narrower than a browser. An
+   * indented image may only be as wide as the space left beside its indent,
+   * or it sticks out past the right edge of its box (or of the paper). */
+  img.indent, div.indent {
+    margin-left: 5%;
+  }
+  img.indent {
+    max-width: 95%;
+  }
+  .full ul, .full ol {
+    margin: 9px;
+  }
+
+  /* "Click for more" hints. The toggle sentence ("Click for a hint.") never
+   * prints. Expanded content (.collapse.show) prints normally; unexpanded
+   * content is already display: none via Bootstrap.
+   * llab.markPrintHints() (curriculum.js) tags the two cases CSS can't
+   * detect by itself:
+   *   .print-keep-toggle  a toggle that is a phrase within a sentence prints
+   *                       as ordinary words, so the sentence still reads;
+   *   .print-hint-only    a box or paragraph holding nothing but hints is
+   *                       left out until one of its hints is expanded,
+   *                       instead of printing as an empty rectangle. */
+  a[data-bs-toggle="collapse"]:not(.expansion-menu):not(.print-keep-toggle) {
+    display: none;
+  }
+  a.print-keep-toggle {
+    color: inherit !important; /* over the link + :visited colors in bjc.css */
+    text-decoration: none;
+  }
+  a.print-keep-toggle::after {
+    content: none !important;
+  }
+  .print-hint-only:not(:has(.collapse.show)) {
+    display: none;
+  }
+  /* The exception: section titles that double as toggles (.expansion-menu,
+   * as on the Snap! Crash Course) always print, as plain headings, so a
+   * printout lists every section whether or not it was expanded. */
+  a.expansion-menu,
+  a.expansion-menu h4 {
+    color: #000 !important; /* over the link + :visited colors in bjc.css */
+    text-decoration: none;
+  }
+  a.expansion-menu::after,
+  a.expansion-menu h4::after {
+    content: none !important;
+  }
+
+  /* Self-check questions print the prompt and choices but not the
+   * Check Answer / Try Again buttons or the attempt counter. */
+  .MultipleChoice .interactionBox {
+    display: none;
+  }
+  /* A question split from its answer choices is hard to use; keep each
+   * card (or, in a card taller than a sheet, each choice) together. */
+  .MultipleChoice.card,
+  .MultipleChoice .option-row {
+    break-inside: avoid;
+  }
+
+  /* White text only works on a color fill, and fills don't print. Card
+   * headers (the "Self-Check Question" bar; links inside inherit) and any
+   * buttons left on the page print as black text, buttons with an outline. */
+  .MultipleChoice.card > .card-header {
+    color: #000;
+    font-weight: 800;
+  }
+  .btn {
+    --bs-btn-color: #000;
+    --bs-btn-bg: transparent;
+    --bs-btn-border-color: #000;
+  }
+
+  /* Page-break hygiene: no stranded single lines, headings stay with the
+   * content they introduce, and compact elements stay on one page. */
+  p, li {
+    orphans: 3;
+    widows: 3;
+  }
+  h2, h3, h4, h5 {
+    break-after: avoid;
+  }
+  /* ...unless what it introduces isn't printing. A run of such headings
+   * (the collapsed sections of the Snap! Crash Course) would otherwise be
+   * one unbreakable block that jumps to the next sheet. */
+  :is(h2, h3, h4, h5):has(+ .collapse:not(.show)) {
+    break-after: auto;
+  }
+  table, pre, blockquote {
+    break-inside: avoid;
+  }
 }
 /********************************/
 
