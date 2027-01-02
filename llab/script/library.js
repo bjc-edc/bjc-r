@@ -366,6 +366,24 @@ if (llab.GACode) {
     });
 }
 
+/* Plausible Analytics
+ * The script records the first pageview itself, and wraps history.pushState
+ * (and listens for popstate), so the fetch-based page navigation in
+ * curriculum.js is counted with no extra calls.
+ * Skipped on dev hosts; Plausible only ignores localhost on its own.
+ */
+if (llab.PLAUSIBLE_SCRIPT && !llab.isLocalEnvironment()) {
+    let plausibleTag = document.createElement('script');
+    plausibleTag.async = true;
+    plausibleTag.src = llab.PLAUSIBLE_SCRIPT;
+    document.head.appendChild(plausibleTag);
+    window.plausible = window.plausible || function() {
+        (plausible.q = plausible.q || []).push(arguments);
+    };
+    plausible.init = plausible.init || function(i) { plausible.o = i || {}; };
+    plausible.init();
+}
+
 // TODO: Replace this with new URLSearchParams(window.location.search)
 /*!
     query-string

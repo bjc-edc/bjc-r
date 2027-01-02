@@ -38,6 +38,12 @@ llab.empty_curriculum_page_path = llab.llab_path + "html/empty-curriculum-page.h
 // google analytics token
 llab.GACode = 'G-WK0EW5GQRZ';
 
+// Plausible analytics. The site this reports to is baked into the script
+// itself (currently the "bjc.edc.org" site), NOT taken from the page's
+// hostname, so every domain serving this repo reports to the same Plausible
+// site. Filter by Hostname in the dashboard to tell them apart.
+llab.PLAUSIBLE_SCRIPT = 'https://plausible.snapblocks.app/js/pa-hzijjR2Ly8sFi4ss8aGaX.js';
+
 // Error Handling -- The URL embeds the Sentry desination
 llab.SENTRY_URL = 'https://js.sentry-cdn.com/f55a4cd65a8b48fd99e8247c6a5e6c2d.min.js';
 
@@ -79,6 +85,7 @@ llab.FEEDBACK_FORM = {
 // connection (DNS + TLS) shaves time off the first request to each.
 llab.PRECONNECT_ORIGINS = [
     'https://www.googletagmanager.com',
+    'https://plausible.snapblocks.app',
     'https://js.sentry-cdn.com',
 ];
 
