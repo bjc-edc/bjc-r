@@ -59,6 +59,29 @@ def self_check_feedback_examples(url)
       expect(question).to have_no_css('.option-feedback', visible: :visible)
     end
 
+    # A screen reader lists a page's landmarks and its form controls (the
+    # VoiceOver rotor, for one). Each question has to be findable in those
+    # lists, under the title its card shows.
+    it 'makes each question a landmark with its own name' do
+      names = all('.MultipleChoice.Question', minimum: 2).map do |question|
+        expect(question[:role]).to eq('form')
+        question['aria-label']
+      end
+
+      # These are summary pages: the name says which question of which lesson
+      # page this is. Several can come from one page, hence the number.
+      expect(names).to all(match(/\ASelf-Check Question \d+ from Lab \d+, Page \d+\z/))
+      expect(names.uniq).to eq(names)
+    end
+
+    it 'names each button by its own text and its question' do
+      all('.MultipleChoice.Question', minimum: 2).each do |question|
+        question.all('button').each do |button|
+          expect(button['aria-label']).to eq("#{button.text(:all).strip}: #{question['aria-label']}")
+        end
+      end
+    end
+
     it 'asks for a selection when checking with nothing selected' do
       question = find('.MultipleChoice.Question', match: :first)
       question.find('.checkAnswerButton').click

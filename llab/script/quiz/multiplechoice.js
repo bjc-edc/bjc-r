@@ -252,6 +252,8 @@ MC.prototype.render = function() {
         }
     }
 
+    this.labelLandmark();
+
     // flag so that the we do not shuffle again during this visit
     this.previouslyRendered = true;
     this.interaction.remove();
@@ -502,10 +504,38 @@ MC.prototype.clearFeedbackDiv = function() {
     }
 };
 
+/**
+ * Each question is a form landmark named by its title, so a screen reader's
+ * list of landmarks (the VoiceOver rotor, for one) has an entry per question.
+ * The buttons are named by their own text plus that title: every question has
+ * the same two, and a list of form controls should say whose each one is.
+ *
+ * The name is a plain string in aria-label. Pointing aria-labelledby at the
+ * title instead makes VoiceOver read only its first piece, then "and 1 more
+ * item", when the title holds a link.
+ *
+ * The title alone is not a unique name: on a lesson page every title reads the
+ * same, and a summary page can take several questions from one lesson page. So
+ * the name also carries the question's number on its lesson page, which a
+ * summary's link back to the question ends in (#self-check-2).
+ */
+MC.prototype.labelLandmark = function() {
+    let source = $('<div>').html(this.content.additonal_info || ''),
+        anchor = (source.find('a[href]').attr('href') || '').match(/#self-check-(\d+)$/),
+        number = anchor ? anchor[1] : this.num + 1,
+        from = source.text().replace(/\s+/g, ' ').trim(),
+        title = `${llab.translate('selfCheckTitle')} ${number} ${from}`.trim();
+
+    this.multipleChoice.attr('aria-label', title);
+    this.multipleChoice.find('.buttonDiv button').each(function() {
+        $(this).attr('aria-label', `${$(this).text().trim()}: ${title}`);
+    });
+};
+
 MC.prototype.getTemplate = function() {
     let t = llab.translate;
     return `
-<div class='card border-primary MultipleChoice Question'>
+<div class='card border-primary MultipleChoice Question' role='form'>
     <div class='card-header questionType'>Multiple Choice</div>
     <div class='card-body currentQuestionBox'>
         <div class='promptDiv'></div>
