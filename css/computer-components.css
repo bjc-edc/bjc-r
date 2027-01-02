@@ -1,0 +1,133 @@
+/* Unit 6 Lab 1, Computer Components: a diagram whose numbers link to the
+ * description of each part, and back. It works without any JavaScript. */
+
+.computer-components .components-diagram {
+  position: relative;
+  container-type: inline-size;
+  max-width: 900px;
+}
+
+.computer-components .components-diagram img {
+  display: block;
+  width: 100%;
+  height: auto;
+  padding: 0;
+}
+
+.computer-components ul {
+  display: block;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.computer-components li {
+  padding: 0;
+}
+
+/* The number links cover the numbers drawn in the image. They are never
+ * smaller than 24px (WCAG 2.5.8 Target Size). */
+.components-diagram ul {
+  position: absolute;
+  inset: 0 0 auto;
+  aspect-ratio: 1449 / 872;
+}
+
+.components-diagram li a {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: max(24px, 4.8cqw);
+  height: max(24px, 4.8cqw);
+  transform: translate(-50%, -50%);
+  border: 2px solid #333;
+  border-radius: 50%;
+  background-color: #fff;
+  color: #000 !important;
+  font-size: max(14px, 2.4cqw);
+  line-height: 1;
+  text-decoration: none;
+}
+
+.components-diagram li a:hover {
+  background-color: #ffe08a;
+}
+
+/* On a narrow screen, move apart the numbers that would overlap. --squeeze is
+ * how much narrower the diagram is than the 417px where none of them do. */
+.components-diagram li a {
+  --squeeze: max(0px, 417px - 100cqw);
+}
+
+#show-cpu { translate: 0 calc(-0.015 * var(--squeeze)); }
+#show-ram { translate: 0 calc(-0.018 * var(--squeeze)); }
+#show-expansion-cards { translate: calc(0.005 * var(--squeeze)) calc(0.037 * var(--squeeze)); }
+#show-power-supply { translate: calc(-0.03 * var(--squeeze)) 0; }
+#show-mouse { translate: 0 calc(0.028 * var(--squeeze)); }
+#show-external-hard-drive { translate: calc(-0.023 * var(--squeeze)) calc(-0.016 * var(--squeeze)); }
+#show-printer { translate: calc(0.036 * var(--squeeze)) 0; }
+
+.components-list > li {
+  margin: 0.75rem 0;
+  padding: 0.5rem 1rem;
+  border: 1px solid #767676;
+  border-left-width: 6px;
+}
+
+.components-list h3 {
+  margin: 0;
+  padding: 0;
+  font-size: 1.15rem;
+  font-weight: bold;
+}
+
+/* The chosen part: a thick dark border on its description, and a larger dark
+ * number with a double ring on the diagram. */
+.components-list > li:target {
+  border-color: #0a58ca;
+  outline: 3px solid #0a58ca;
+  background-color: #eef4ff;
+}
+
+.components-diagram li a:target,
+.computer-components:has(#scanner:target) #show-scanner,
+.computer-components:has(#cpu:target) #show-cpu,
+.computer-components:has(#ram:target) #show-ram,
+.computer-components:has(#expansion-cards:target) #show-expansion-cards,
+.computer-components:has(#power-supply:target) #show-power-supply,
+.computer-components:has(#optical-drive:target) #show-optical-drive,
+.computer-components:has(#hard-drive:target) #show-hard-drive,
+.computer-components:has(#motherboard:target) #show-motherboard,
+.computer-components:has(#speaker:target) #show-speaker,
+.computer-components:has(#monitor:target) #show-monitor,
+.computer-components:has(#keyboard:target) #show-keyboard,
+.computer-components:has(#mouse:target) #show-mouse,
+.computer-components:has(#external-hard-drive:target) #show-external-hard-drive,
+.computer-components:has(#printer:target) #show-printer {
+  z-index: 1;
+  background-color: #0a58ca;
+  color: #fff !important;
+  box-shadow: 0 0 0 3px #fff, 0 0 0 6px #0a58ca;
+}
+
+.components-diagram li a:focus-visible {
+  z-index: 2;
+  outline: 3px solid #000;
+  outline-offset: 6px;
+}
+
+/* On a wide screen, the diagram stays in view beside the descriptions. */
+@media (min-width: 992px) and (min-height: 600px) {
+  .computer-components {
+    display: grid;
+    grid-template-columns: 3fr 2fr;
+    gap: 2rem;
+    align-items: start;
+  }
+
+  .computer-components .components-diagram {
+    position: sticky;
+    top: 90px;
+  }
+}
